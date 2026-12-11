@@ -325,6 +325,13 @@ const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
 function phSrc(p){if(!p||!p.startsWith('sb:'))return p||BLANK;const k=p.slice(3);if(photoURL[k])return photoURL[k];photoWait.add(k);clearTimeout(photoT);photoT=setTimeout(loadPhotos,30);return BLANK}
 async function loadPhotos(){const ks=[...photoWait];photoWait.clear();if(!ks.length)return;const{data,error}=await sb.storage.from('photos').createSignedUrls(ks,3600);if(error){ks.forEach(k=>photoURL[k]=BLANK);return}(data||[]).forEach((d,i)=>photoURL[ks[i]]=d.signedUrl||BLANK);rerenderSoon()}
 async function uploadPhoto(dataUrl,r){const blob=await (await fetch(dataUrl)).blob();const path=`${P(r.loc).dir.id}/${r.id}/${uid()}.jpg`;const{error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;photoURL[path]=dataUrl;return 'sb:'+path}
+const phN=n=>n===1?'صورة واحدة':n===2?'صورتين':n<=10?`${n} صور`:`${n} صورة`;
+async function purgePhotos(rs,dirs){const st=sb.storage.from('photos'),paths=new Set(),pre=new Set();
+rs.forEach(r=>{Object.values(r.res||{}).forEach(x=>(x.ph||[]).forEach(p=>{if(p&&p.startsWith('sb:'))paths.add(p.slice(3))}));const d=P(r.loc).dir.id;if(d)pre.add(d+'/'+r.id)});
+for(const d of dirs||[]){const{data,error}=await st.list(d,{limit:1000});if(error)throw error;(data||[]).forEach(f=>{if(f.id)paths.add(d+'/'+f.name);else pre.add(d+'/'+f.name)})}
+for(const p of pre){const{data,error}=await st.list(p,{limit:1000});if(error)throw error;(data||[]).forEach(f=>{if(f.id)paths.add(p+'/'+f.name)})}
+const all=[...paths];let bad=0;for(let i=0;i<all.length;i+=100){const part=all.slice(i,i+100);const{error}=await st.remove(part);if(error)bad+=part.length}
+all.forEach(k=>delete photoURL[k]);return{n:all.length,bad}}
 function log(t,ref){D.log.unshift({at:nowStamp(),u:me().name,t,ref:ref||'',_new:1});if(D.log.length>600)D.log.length=600}
 
 function toast(m,ms=2800){toastEl.textContent=m;toastEl.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.hidden=true,ms)}
@@ -610,7 +617,7 @@ if(toT){const t=IX.tpl[r.tpl];const ts=t&&t.secs.find(s=>s.name===sec.name);if(t
 finish:()=>{const r=curR(),s=score(r);const f=()=>{r.status='done';r.finished=nowStamp();log('إنهاء الجولة',r.id);save();render();toast('أُنهيت الجولة وصارت المخالفات مهامًا للمتابعة')};if(s.pend)ask(`يوجد ${s.pend} بند غير مقيّم. هل تريد إنهاء الجولة؟ لن يمكن تعديلها بعد ذلك إلا بإعادة فتحها من مدير النظام.`,f,'إنهاء');else ask('إنهاء الجولة؟ لن يمكن تعديلها بعد ذلك إلا بإعادة فتحها من مدير النظام.',f,'إنهاء')},
 approve:()=>{const r=curR();r.status='approved';log('اعتماد الجولة وقفلها',r.id);save();render()},
 reopen:()=>{const r=curR();ask('إعادة فتح الجولة للتعديل؟ سيُسجّل ذلك في سجل التغييرات.',()=>{r.status='draft';log('إعادة فتح الجولة',r.id);save();render()},'إعادة فتح')},
-delround:()=>{const r=curR();ask(`حذف الجولة ${r.no} نهائيًا مع ملاحظاتها وصورها؟ لا يمكن التراجع.`,()=>{D.rounds=D.rounds.filter(x=>x.id!==r.id);log(`حذف الجولة ${r.no} (${P(r.loc).loc.name})`);save();go('rounds')},'حذف')},
+delround:()=>{const r=curR();ask(`حذف الجولة ${r.no} نهائيًا مع ملاحظاتها وصورها؟ لا يمكن التراجع.`,async()=>{toast('جارٍ الحذف…',15000);let pr={n:0,bad:0};try{pr=await purgePhotos([r])}catch(e){pr.bad=1}D.rounds=D.rounds.filter(x=>x.id!==r.id);log(`حذف الجولة ${r.no} (${P(r.loc).loc.name})`);save();go('rounds');toast(pr.bad?'حُذفت الجولة، لكن تعذّر حذف بعض صورها من التخزين':pr.n?`حُذفت الجولة و${phN(pr.n)}`:'حُذفت الجولة')},'حذف')},
 email:()=>openRoundMail(''),
 remind:d=>{mailCtx=null;showMail(mailPerson(d.id))},
 copymail:()=>{const t=document.getElementById('m-subj').value+'\n\n'+document.getElementById('m-body').value;const fb=()=>{const ta=document.getElementById('m-body');ta.focus();ta.select();try{document.execCommand('copy');toast('نُسخ النص')}catch(e){toast('حدّد النص وانسخه يدويًا')}};try{navigator.clipboard.writeText(t).then(()=>toast('نُسخ الموضوع والنص، الصقه في بريدك'),fb)}catch(e){fb()}},
@@ -637,7 +644,7 @@ S.rounds.forEach(r=>{const t=tmap[r.tpl];r.id=uid();r.aud=D.cur;r.no='';if(t){r.
 S.rounds.forEach(r=>{Object.values(r.res).forEach(x=>{if(x.asg)x.asg=map(x.asg)})});
 D.dirs.push(...S.dirs);D.depts.push(...S.depts);D.people.push(...S.people);D.locs.push(...S.locs);D.rounds.push(...S.rounds);
 log('تحميل بيانات تجريبية');save();render();toast('جارٍ رفع البيانات التجريبية، قد يستغرق ذلك دقيقة…',8000);setTimeout(()=>syncQ.then(()=>{if(syncState===0)toast('اكتمل رفع البيانات التجريبية')}),700)},'تحميل'),
-wipe:()=>ask('حذف كل الجولات والهيكل والمكلّفين نهائيًا؟ تبقى قوائم التدقيق والمستخدمون. لا يمكن التراجع إلا من نسخة احتياطية.',()=>{const n=D.rounds.length;D.rounds=[];D.locs=[];D.depts=[];D.dirs=[];D.people=[];ui.sc={dir:'',dept:'',loc:''};log(`إفراغ البيانات: حذف ${n} جولة والهيكل`);save();go('settings');toast('جارٍ الحذف…',6000)},'حذف الكل'),
+wipe:()=>ask('حذف كل الجولات والهيكل والمكلّفين نهائيًا؟ تبقى قوائم التدقيق والمستخدمون. لا يمكن التراجع إلا من نسخة احتياطية.',async()=>{toast('جارٍ حذف الصور من التخزين…',30000);let pr={n:0,bad:0};try{pr=await purgePhotos(D.rounds,D.dirs.map(d=>d.id))}catch(e){pr.bad=1}const n=D.rounds.length;D.rounds=[];D.locs=[];D.depts=[];D.dirs=[];D.people=[];ui.sc={dir:'',dept:'',loc:''};log(`إفراغ البيانات: حذف ${n} جولة والهيكل و${phN(pr.n)}`);save();go('settings');toast(pr.bad?'جارٍ حذف البيانات، لكن تعذّر حذف بعض الصور من التخزين':`جارٍ حذف البيانات… (حُذفت ${phN(pr.n)})`,6000)},'حذف الكل'),
 refresh:()=>refresh(false),
 copylink:()=>{const t=location.href.split('#')[0];try{navigator.clipboard.writeText(t).then(()=>toast('نُسخ الرابط'),()=>toast(t))}catch(e){toast(t)}},
 logout:()=>ask('تسجيل الخروج من النظام؟',async()=>{await syncQ;await sb.auth.signOut();D=null;authMode='login';renderLogin()},'خروج')};
