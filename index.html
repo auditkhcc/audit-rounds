@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>نظام جولات التدقيق</title>
+<meta name="claude:search" content="تطبيق عربي لجولات التدقيق الداخلي والتفتيش الميداني: قوائم بنود يُعلَّم كل بند فيها مطابق أو مخالف أو لا ينطبق، مع ملاحظات وصور، وتكليف المخالفات لأشخاص ومتابعتها ونص بريد جاهز. يضم لوحات مؤشرات للجولة والمكان والقسم والدائرة، وتقارير للطباعة، وصلاحيات مدقق ومشاهد حسب الدائرة. يشبه تطبيقات التفتيش وقوائم التحقق.">
+<meta name="theme-color" content="#0b5d63">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a formal inspection tool, calm, exact, official
+   IDEA the ruled inspection sheet on a clipboard, its result stamped as a ring
+   PICTURE the live trend chart on the dashboard; inside a round, the checklist itself with its score ring
+   COLOUR white ground, ink, deep teal band for the institution; green pass, red fail, amber pending
+   TYPE IBM Plex Sans Arabic throughout, weight carries hierarchy
+   LAYOUT teal top band with nav; content to 1240px; phone: nav at bottom, one column, sticky score bar */
+:root{color-scheme:light dark;
+--bg:light-dark(#ffffff,#0e1315);--ink:light-dark(#14161a,#e7ecec);--mute:light-dark(#5a6468,#9aa6a8);
+--line:light-dark(#e1e6e7,#263133);--panel:light-dark(#f2f6f6,#151c1e);
+--brand:light-dark(#0b5d63,#0c4448);--b2:light-dark(#0b5d63,#5cc4bd);
+--ok:light-dark(#11805b,#3cc493);--nc:light-dark(#cf3328,#ff6f61);--warn:light-dark(#b06a00,#f2ad45);--na:light-dark(#848e91,#7f8a8d);
+--okbg:light-dark(#e8f5ef,#12271e);--ncbg:light-dark(#fcecea,#2c1614);--warnbg:light-dark(#fdf3e3,#2a2010)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+button,input,select,textarea{font:inherit;color:inherit}
+img{max-width:100%}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.top{background:var(--brand);color:#fff;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
+.brand .lg{width:36px;height:36px;border-radius:9px;object-fit:cover;flex:none}
+.nav{display:flex;gap:4px;margin-inline-start:auto}
+.nav button{background:none;border:0;color:#cfe8e8;padding:8px 14px;border-radius:9px;cursor:pointer;min-height:42px;font-weight:500;display:flex;align-items:center;gap:7px}
+.nav button svg{width:19px;height:19px}
+.nav button.on{background:rgba(255,255,255,.17);color:#fff}
+.who{display:flex;align-items:center;gap:8px;font-size:14px}
+.who select{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.32);color:#fff;border-radius:9px;padding:6px 8px;font-size:14px;min-height:38px;width:auto;max-width:240px}
+.who option{color:#14161a;background:#fff}
+.sync{font-size:12px;opacity:.9;white-space:nowrap}.sync.s1{color:#ffd76a}.sync.s2{color:#ffb4ab;font-weight:600}
+.me{white-space:nowrap}
+.btn.wbtn{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.btn.wbtn:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+.login{max-width:440px;margin:6vh auto 0}
+.login h1{font-size:28px}
+.demo{font-size:12px;background:#ffd76a;color:#3a2a00;border-radius:20px;padding:2px 10px;font-weight:600;white-space:nowrap}
+main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 96px}
+h1{font-size:clamp(26px,3.4vw,38px);line-height:1.2;margin:0 0 6px;font-weight:700;text-wrap:balance;letter-spacing:-.01em}
+h2{font-size:20px;margin:0 0 12px;font-weight:600}
+h3{font-size:17px;margin:0 0 8px;font-weight:600}
+p{margin:0 0 10px}
+.sub{color:var(--mute);margin:0 0 16px}
+.mute{color:var(--mute)}
+.mt{margin-top:16px}
+.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.sp{flex:1}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:8px;justify-content:center;white-space:nowrap}
+.btn:hover{border-color:var(--b2)}
+.btn.pri{background:var(--b2);border-color:var(--b2);color:light-dark(#fff,#062b2e)}
+.btn.dan{color:var(--nc);border-color:color-mix(in srgb,var(--nc) 35%,transparent)}
+.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.lnk{background:none;border:0;color:var(--b2);font-weight:600;cursor:pointer;padding:8px 0;min-height:40px}
+:focus-visible{outline:3px solid color-mix(in srgb,var(--b2) 55%,transparent);outline-offset:2px}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 11px;font-size:16px;min-height:44px;width:100%}
+input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--b2)}
+textarea{min-height:72px;resize:vertical}
+input:disabled,select:disabled,textarea:disabled{background:var(--panel);opacity:.85}
+label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+label.f>*{color:var(--ink)}
+.chk{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;white-space:nowrap}
+.card{border:1px solid var(--line);border-radius:14px;padding:18px}
+.panel{background:var(--panel);border-radius:14px;padding:18px}
+.grid{display:grid;gap:14px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
+.g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:6px}
+.crumbs button{background:none;border:0;color:var(--b2);cursor:pointer;padding:4px 2px;font-weight:500}
+.scope{display:flex;flex-wrap:wrap;gap:8px}
+.scope select{width:auto;min-width:150px;flex:1 1 150px}
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
+.kpi{background:var(--panel);border-radius:12px;padding:12px 16px}
+.kpi .k{font-size:14px;color:var(--mute)}
+.kpi .v{font-size:clamp(28px,3vw,36px);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:13px;color:var(--mute)}
+.c-ok{color:var(--ok)}.c-nc{color:var(--nc)}.c-warn,.c-p50{color:var(--warn)}.c-na{color:var(--na)}.c-p75{color:color-mix(in srgb,var(--ok) 60%,var(--warn))}
+.fig{position:relative;min-height:300px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr}
+.gl{stroke:var(--line)}
+.ax{fill:var(--mute);font-size:13px;font-family:inherit}
+.ln{stroke:var(--b2);stroke-width:3;fill:none;stroke-linejoin:round}
+.ar{fill:var(--b2);opacity:.12}
+.pt{fill:var(--bg);stroke:var(--b2);stroke-width:2.5}
+.vl{fill:var(--ink);font-size:13px;font-weight:600;font-family:inherit;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+.tl{stroke:var(--ok);stroke-dasharray:5 5;opacity:.7}
+.rows{display:grid}
+.rw{display:grid;grid-template-columns:minmax(6em,13em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line);background:none;border-inline:0;border-top:0;text-align:start;cursor:pointer;width:100%;border-radius:0}
+.rw:hover{background:var(--panel)}
+.rw .nm{font-weight:500;overflow-wrap:anywhere}
+.rw .nm small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.rw .pc{text-align:end;font-weight:700;font-variant-numeric:tabular-nums}
+.bar{height:12px;background:var(--panel);border-radius:6px;overflow:hidden}
+.bar i{display:block;height:100%;border-radius:6px;background:var(--b2)}
+.bar i.ok{background:var(--ok)}.bar i.warn{background:var(--warn)}.bar i.nc{background:var(--nc)}.bar i.na{background:var(--na)}
+.stk{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--panel)}
+.stk i{display:block;height:100%}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px}
+.leg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px}
+.scroll{overflow-x:auto}
+.tbl{width:100%;border-collapse:collapse;font-size:15px}
+.tbl th{font-weight:600;color:var(--mute);font-size:14px;text-align:start;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
+.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl tr.click{cursor:pointer}
+.tbl tr.click:hover td{background:var(--panel)}
+.num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
+.nw{white-space:nowrap}
+.chip{display:inline-block;font-size:13px;font-weight:600;border-radius:20px;padding:2px 10px;white-space:nowrap}
+.chip.draft,.chip.open{background:var(--warnbg);color:var(--warn)}
+.chip.done,.chip.progress{background:color-mix(in srgb,var(--b2) 14%,transparent);color:var(--b2)}
+.chip.approved,.chip.closed{background:var(--okbg);color:var(--ok)}
+.chip.late,.chip.high{background:var(--ncbg);color:var(--nc)}
+.chip.med{background:var(--warnbg);color:var(--warn)}
+.chip.low{background:var(--panel);color:var(--mute)}
+.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:5px;padding:0 7px;margin-inline-start:8px;background:var(--panel);color:var(--mute);vertical-align:2px}
+.tag.crit{background:var(--ncbg);color:var(--nc)}
+.empty{padding:28px;text-align:center;color:var(--mute)}
+.rhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
+.ring{width:132px;height:132px}
+.rt{fill:none;stroke:var(--panel);stroke-width:12}
+.rv{fill:none;stroke-width:12;stroke-linecap:round;stroke:var(--b2)}
+.rv.ok{stroke:var(--ok)}.rv.warn{stroke:var(--warn)}.rv.nc{stroke:var(--nc)}.rv.na{stroke:var(--na)}
+.rp{font-size:28px;font-weight:700;fill:var(--ink);font-family:inherit}
+.rg{font-size:13px;fill:var(--mute);font-family:inherit}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mute);font-size:15px}
+.meta b{color:var(--ink);font-weight:600}
+.rbar{position:sticky;top:0;z-index:15;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 0;margin:14px 0 6px;font-size:14px}
+.rbar .prog{flex:1 1 140px;height:8px;background:var(--panel);border-radius:5px;overflow:hidden}
+.rbar .prog i{display:block;height:100%;background:var(--b2)}
+.seg3{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg3 button{border:0;background:none;padding:6px 14px;cursor:pointer;min-height:40px;font-size:14px}
+.seg3 button.on{background:var(--b2);color:light-dark(#fff,#062b2e)}
+.sec{margin-top:22px}
+.sech{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:100%;background:none;border:0;border-bottom:2px solid var(--ink);padding:8px 2px;cursor:pointer;color:inherit;font:inherit;text-align:start;min-height:48px}
+.sech:hover{background:var(--panel)}
+.sech .st{font-size:18px;font-weight:600}
+.sech .si{font-size:14px;color:var(--mute)}
+.sech .bar{flex:0 1 160px;min-width:80px}
+.chev{width:22px;height:22px;flex:none;color:var(--mute)}
+.sec.closed .chev{transform:rotate(90deg)}
+.sec.closed .secb{display:none}
+.sec.closed .sech{border-bottom-color:var(--line)}
+.item{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:6px 12px;padding:12px 8px;border-bottom:1px solid var(--line);align-items:start}
+.item.nc{background:var(--ncbg)}
+.item .no{color:var(--mute);font-variant-numeric:tabular-nums;padding-top:9px;text-align:center}
+.item .tx{padding-top:8px}
+.item .note{font-size:14px;color:var(--mute);margin-top:4px}
+.item.p50,.item.p75{background:var(--warnbg)}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(70px,92px));gap:5px}
+.seg button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;min-height:52px;padding:4px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:12px;font-weight:500;line-height:1.25;text-align:center}
+.seg button b{font-size:17px;font-variant-numeric:tabular-nums;line-height:1.2}
+.seg button.ok b{color:var(--ok)}.seg button.p75 b{color:color-mix(in srgb,var(--ok) 60%,var(--warn))}.seg button.p50 b{color:var(--warn)}.seg button.nc b{color:var(--nc)}.seg button.na b{color:var(--na)}
+.seg button.on b{color:inherit}
+.seg button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
+.seg button.p75.on{background:color-mix(in srgb,var(--ok) 60%,var(--warn));border-color:transparent;color:#fff}
+.seg button.p50.on{background:var(--warn);border-color:var(--warn);color:#fff}
+.seg button.nc.on{background:var(--nc);border-color:var(--nc);color:#fff}
+.seg button.na.on{background:var(--na);border-color:var(--na);color:#fff}
+.seg button:disabled{cursor:default}
+.seg button:disabled:not(.on){opacity:.4}
+.det{grid-column:2/-1;display:grid;gap:10px;padding-top:4px}
+.phs{display:flex;flex-wrap:wrap;gap:8px}
+.ph{border:0;padding:0;background:none;cursor:zoom-in;border-radius:9px;overflow:hidden;width:86px;height:86px}
+.ph img{width:100%;height:100%;object-fit:cover;display:block}
+.addph{width:86px;height:86px;border:2px dashed var(--line);border-radius:9px;display:grid;place-items:center;color:var(--b2);font-weight:600;cursor:pointer;font-size:14px;text-align:center}
+.addph input{position:absolute;opacity:0;width:1px;height:1px}
+.nagrp{margin-top:8px;border:1px dashed var(--line);border-radius:10px;padding:0 10px}
+.nagrp summary{cursor:pointer;padding:9px 0;font-size:14px;font-weight:600;color:var(--na);min-height:40px}
+.nagrp summary .mute{font-weight:400;font-size:13px}
+.nagrp .item{opacity:.85}
+.nagrp .item:last-child{border-bottom:0}
+.tabs{display:flex;gap:6px;margin:14px 0 18px;padding-bottom:4px}
+.pill{border:1px solid var(--line);background:var(--bg);border-radius:30px;padding:6px 16px;min-height:40px;cursor:pointer;white-space:nowrap;font-weight:500}
+.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.tree{margin-bottom:14px}
+.tree .dept{margin:12px 0 0;padding-inline-start:18px;border-inline-start:2px solid var(--line)}
+.tree .locs{padding-inline-start:18px}
+.tree .loc{margin-top:8px}
+.tree input{flex:1 1 200px;width:auto}
+.tree select{flex:0 1 220px;width:auto}
+.big{font-weight:600;font-size:17px}
+.titem{display:grid;grid-template-columns:2em minmax(0,1fr) 5.5em auto auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
+.titem .no{color:var(--mute);padding-bottom:10px;text-align:center}
+.modal{position:fixed;inset:0;background:rgba(8,20,22,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.modal[hidden]{display:none}
+.mbox{background:var(--bg);border-radius:16px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.mbox .big-img{width:100%;max-height:68vh;object-fit:contain;border-radius:10px;background:#000}
+.mail{font-size:15px;line-height:1.7;min-height:300px;white-space:pre-wrap}
+.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:60;font-size:15px;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.toast[hidden]{display:none}
+.report{max-width:900px;margin:0 auto;border:1px solid var(--line);border-radius:6px;padding:32px}
+.report .rh{border-bottom:3px solid var(--brand);padding-bottom:12px;margin-bottom:16px}
+.report .org{font-weight:700;font-size:18px}
+.report h1{font-size:28px;margin-top:12px}
+.report h2{font-size:18px;margin-top:22px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;font-size:15px}
+.kv div span{display:block;color:var(--mute);font-size:13px}
+.sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px;text-align:center}
+.sigs div{border-top:1px solid var(--ink);padding-top:8px;font-size:14px}
+.rphs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.rphs img{width:120px;height:90px;object-fit:cover;border-radius:4px}
+@media(max-width:900px){.dgrid,.g2{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:2em minmax(0,1fr)}.item .seg{grid-column:2/-1}.det{grid-column:2/-1}}
+@media(max-width:700px){
+.top{padding-block:8px}
+.nav{position:fixed;bottom:0;left:0;right:0;background:var(--brand);justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));margin:0;z-index:30;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+.nav button{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px}
+.who{width:100%}
+.who select{flex:1;max-width:none}
+.item{grid-template-columns:1.8em minmax(0,1fr)}
+.item .seg{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}
+.det{grid-column:1/-1}
+.g4,.kv{grid-template-columns:repeat(2,minmax(0,1fr))}
+.rhead{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
+.rhead .meta,.rhead .row{justify-content:center}
+.titem{grid-template-columns:2em minmax(0,1fr) 4.8em}
+.titem .chk,.titem .btn{grid-column:auto}
+.report{padding:16px;border:0}
+.rw{grid-template-columns:minmax(0,1fr) 3.2em}
+.rw .bar{grid-column:1/-1;grid-row:2}
+.toast{bottom:96px}}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:500}.stack td:empty{display:none}}
+@media print{
+@page{size:A4;margin:12mm}
+:root{color-scheme:light}
+body{background:#fff;color:#000}
+.top,.nav,.noprint,.toast,.modal{display:none!important}
+main{padding:0;max-width:none}
+.report{border:0;padding:0}
+.card,.panel,.kpi{break-inside:avoid}
+.tbl tr{break-inside:avoid}
+.fig{min-height:260px}}
+@media(prefers-reduced-motion:no-preference){.rv{transition:stroke-dasharray .6s ease}.bar i{transition:width .5s ease}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top" id="hdr"><div class="brand"><span>نظام جولات التدقيق</span></div></header>
+<main id="app"><p class="mute">جارٍ التحميل…</p></main>
+<div class="modal" id="modal" hidden></div>
+<div class="toast" id="toast" role="status" hidden></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+{
+const app=document.getElementById('app'),hdr=document.getElementById('hdr'),modal=document.getElementById('modal'),toastEl=document.getElementById('toast');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>(crypto.randomUUID?crypto.randomUUID():'10000000-1000-4000-8000-100000000000'.replace(/[018]/g,c=>(c^crypto.getRandomValues(new Uint8Array(1))[0]&15>>c/4).toString(16)));
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const pd=s=>{const[y,m,d]=s.split('-').map(Number);return new Date(y,m-1,d)};
+const addDays=(s,n)=>{const d=pd(s);d.setDate(d.getDate()+n);return ymd(d)};
+const daysBetween=(a,b)=>Math.round((pd(b)-pd(a))/864e5);
+const fd=s=>{if(!s)return '—';const[y,m,d]=s.split('-');return `${+d}/${+m}/${y}`};
+const nowStamp=()=>{const n=new Date();return ymd(n)+' '+pad(n.getHours())+':'+pad(n.getMinutes())};
+const MON=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const SEV={high:'عالية',med:'متوسطة',low:'منخفضة'};
+const AST={open:'مفتوحة',progress:'قيد التنفيذ',closed:'مغلقة'};
+const RST={draft:'مسودة',done:'مكتملة',approved:'معتمدة'};
+const ROLE={admin:'مدير النظام',auditor:'مدقق',viewer:'مشاهد',disabled:'موقوف'};
+const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
+let D=null,IX={},SESSION=null,authMode='login';
+const ui={view:'dash',sc:{dir:'',dept:'',loc:''},rid:null,filt:'all',rf:'all',tf:{st:'active',who:''},naOpen:{},secClosed:{},stab:'struct',tpl:null,open:{},trend:[]};
+
+/* ---------- supabase ---------- */
+const SB_URL='https://zqltlyudxsktjmlsizcl.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpxbHRseXVkeHNrdGptbHNpemNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzI0NDIsImV4cCI6MjExMjU0ODQ0Mn0.e_s_dbkCbl4L_ABp8oR6vuoQmX9_NJA6wGFXj1OyC_I';
+const sb=window.supabase?window.supabase.createClient(SB_URL,SB_KEY):null;
+let SNAP={},syncQ=Promise.resolve(),saveT=null,syncState=0,lastLoad=0,rrT=null;
+const photoURL={},photoWait=new Set();let photoT=null;
+const nz=v=>v||null;
+const TB={
+dirs:{t:'directorates',to:x=>({id:x.id,name:x.name}),from:r=>({id:r.id,name:r.name})},
+depts:{t:'departments',to:x=>({id:x.id,dir_id:x.dir,name:x.name}),from:r=>({id:r.id,dir:r.dir_id,name:r.name})},
+people:{t:'people',to:x=>({id:x.id,name:x.name,title:x.title||'',email:x.email||''}),from:r=>({id:r.id,name:r.name,title:r.title||'',email:r.email||''})},
+locs:{t:'locations',to:x=>({id:x.id,dept_id:x.dept,name:x.name,owner_id:nz(x.owner)}),from:r=>({id:r.id,dept:r.dept_id,name:r.name,owner:r.owner_id||''})},
+tpls:{t:'templates',to:x=>({id:x.id,name:x.name,secs:x.secs}),from:r=>({id:r.id,name:r.name,secs:r.secs||[]})},
+rounds:{t:'rounds',to:x=>({id:x.id,loc_id:x.loc,tpl_id:nz(x.tpl),tpl_name:x.tplName||'',date:x.date,aud:nz(x.aud),status:x.status,secs:x.secs,res:x.res,finished:x.finished||null}),from:r=>({id:r.id,no:r.no||'',loc:r.loc_id,tpl:r.tpl_id||'',tplName:r.tpl_name||'',date:r.date,aud:r.aud||'',status:r.status,secs:r.secs||[],res:r.res||{},finished:r.finished||''})},
+users:{t:'profiles',upd:1,to:x=>({id:x.id,name:x.name,role:x.role,dirs:x.dirs||[]}),from:r=>({id:r.id,name:r.name,email:r.email,role:r.role,dirs:r.dirs||[]})}};
+const ORDER=['dirs','depts','people','locs','tpls','rounds','users'];
+const orgRow=()=>({name:D.org.name,unit:D.org.unit||'',logo:D.org.logo||'',th:D.org.th,lv:D.org.lv});
+const fmtTs=v=>{const d=new Date(v);return ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
+function errMsg(e){const m=String((e&&(e.message||e.error_description||e.msg))||e||'');
+if(/row-level security|permission denied|not allowed/i.test(m))return 'ليس لديك صلاحية لهذا الإجراء';
+if(/Failed to fetch|NetworkError|network/i.test(m))return 'لا يوجد اتصال بالإنترنت';
+if(/foreign key/i.test(m))return 'لا يمكن الحذف لوجود بيانات مرتبطة به';
+if(/Invalid login credentials/i.test(m))return 'البريد أو كلمة السر غير صحيحة';
+if(/Email not confirmed/i.test(m))return 'لم يتم تأكيد البريد بعد. افتح رسالة التأكيد في بريدك';
+if(/already registered|already been registered/i.test(m))return 'هذا البريد مسجّل مسبقًا، استخدم تسجيل الدخول';
+if(/Password should be|at least 6/i.test(m))return 'كلمة السر قصيرة، استخدم 8 أحرف على الأقل';
+if(/rate limit|too many|security purposes/i.test(m))return 'محاولات كثيرة، انتظر قليلًا ثم حاول مجددًا';
+if(/valid email|invalid format/i.test(m))return 'صيغة البريد غير صحيحة';
+return m||'خطأ غير معروف'}
+function snapAll(){SNAP={};for(const k of ORDER){SNAP[k]={};for(const x of D[k])SNAP[k][x.id]=JSON.stringify(TB[k].to(x))}SNAP.org=JSON.stringify(orgRow())}
+async function loadAll(){const q=t=>sb.from(t).select('*').order('created_at');
+const rs=await Promise.all([sb.from('org_settings').select('*').eq('id',1).maybeSingle(),q('directorates'),q('departments'),q('people'),q('locations'),q('templates'),sb.from('rounds').select('*').order('date').order('created_at'),q('profiles'),sb.from('audit_log').select('*').order('at',{ascending:false}).limit(400)]);
+const bad=rs.find(x=>x.error);if(bad)throw bad.error;const[o,dr,dp,pp,lc,tp,rd,us,lg]=rs.map(x=>x.data);const og=o||{};
+D={v:2,cur:SESSION.user.id,org:{name:og.name||'المؤسسة',unit:og.unit||'',logo:og.logo||'',th:og.th||[90,75,60],lv:og.lv||copy(DEF_LV)},dirs:dr.map(TB.dirs.from),depts:dp.map(TB.depts.from),people:pp.map(TB.people.from),locs:lc.map(TB.locs.from),tpls:tp.map(TB.tpls.from),rounds:rd.map(TB.rounds.from),users:us.map(TB.users.from),log:lg.map(l=>({id:l.id,at:fmtTs(l.at),u:l.user_name||'',t:l.t,ref:l.ref||''}))};
+migrate(D);snapAll();lastLoad=Date.now()}
+function setSync(st){syncState=st;const el=document.getElementById('syncst');if(el){el.textContent=['محفوظ','جارٍ الحفظ…','لم يُحفظ'][st];el.className='sync s'+st}}
+function save(){clearTimeout(saveT);setSync(1);saveT=setTimeout(()=>{saveT=null;syncQ=syncQ.then(sync,sync)},450)}
+const rerenderSoon=()=>{clearTimeout(rrT);rrT=setTimeout(()=>{if(D&&modal.hidden)render()},120)};
+async function sync(){try{
+const or=JSON.stringify(orgRow());if(or!==SNAP.org){const{error}=await sb.from('org_settings').update(orgRow()).eq('id',1);if(error)throw error;SNAP.org=or}
+for(const k of ORDER){const tb=TB[k];for(const x of D[k].slice()){const row=tb.to(x),js=JSON.stringify(row);if(SNAP[k][x.id]===js)continue;
+if(tb.upd){const{id,...rest}=row;const{error}=await sb.from(tb.t).update(rest).eq('id',id);if(error)throw error}
+else{const{data,error}=await sb.from(tb.t).upsert(row).select().single();if(error)throw error;if(k==='rounds'&&data&&data.no&&x.no!==data.no){x.no=data.no;rerenderSoon()}}
+SNAP[k][x.id]=js}}
+for(const k of ORDER.slice().reverse()){const tb=TB[k];if(tb.upd)continue;for(const id of Object.keys(SNAP[k])){if(D[k].some(x=>x.id===id))continue;const{error}=await sb.from(tb.t).delete().eq('id',id);if(error)throw error;delete SNAP[k][id]}}
+const nl=D.log.filter(l=>l._new);if(nl.length){const{error}=await sb.from('audit_log').insert(nl.map(l=>({t:l.t,ref:nz(l.ref),user_name:l.u})));if(error)throw error;nl.forEach(l=>delete l._new)}
+setSync(saveT?1:0)}catch(e){setSync(2);toast('لم يُحفظ التعديل: '+errMsg(e),6000);try{await loadAll();render()}catch(_){}}}
+async function refresh(silent){await syncQ;if(saveT||syncState===1)return;try{await loadAll();render();if(!silent)toast('تم تحديث البيانات')}catch(e){if(!silent)toast(errMsg(e))}}
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&D&&Date.now()-lastLoad>60000&&modal.hidden&&ui.view!=='round')refresh(true)});
+const BLANK='data:image/gif;base64,R0lGODlhAQABAAAAACw=';
+function phSrc(p){if(!p||!p.startsWith('sb:'))return p||BLANK;const k=p.slice(3);if(photoURL[k])return photoURL[k];photoWait.add(k);clearTimeout(photoT);photoT=setTimeout(loadPhotos,30);return BLANK}
+async function loadPhotos(){const ks=[...photoWait];photoWait.clear();if(!ks.length)return;const{data,error}=await sb.storage.from('photos').createSignedUrls(ks,3600);if(error){ks.forEach(k=>photoURL[k]=BLANK);return}(data||[]).forEach((d,i)=>photoURL[ks[i]]=d.signedUrl||BLANK);rerenderSoon()}
+async function uploadPhoto(dataUrl,r){const blob=await (await fetch(dataUrl)).blob();const path=`${P(r.loc).dir.id}/${r.id}/${uid()}.jpg`;const{error}=await sb.storage.from('photos').upload(path,blob,{contentType:'image/jpeg'});if(error)throw error;photoURL[path]=dataUrl;return 'sb:'+path}
+function log(t,ref){D.log.unshift({at:nowStamp(),u:me().name,t,ref:ref||'',_new:1});if(D.log.length>600)D.log.length=600}
+
+function toast(m,ms=2800){toastEl.textContent=m;toastEl.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>toastEl.hidden=true,ms)}
+
+/* ---------- sample data ---------- */
+const T1=[['السلامة من الحريق',[['طفايات الحريق متوفرة وصالحة ومفحوصة ضمن المدة',1,'طفاية الممر الشرقي منتهية الفحص منذ شهرين'],['مخارج الطوارئ غير معاقة وتفتح بسهولة',1,'مخرج الطوارئ الخلفي مغلق بصناديق'],['إشارات الإخلاء مضاءة وواضحة',0,'إشارة الخروج فوق الباب الرئيسي غير مضاءة'],['خطة الإخلاء معلقة في مكان ظاهر',0,'لا توجد خطة إخلاء معلقة عند المدخل']]],
+['النظافة والترتيب',[['الممرات نظيفة وخالية من العوائق',0,'مواد تغليف متروكة في الممر الرئيسي'],['المواد مخزنة على رفوف وبارتفاع آمن',0,'صناديق مكدسة فوق الارتفاع المسموح'],['حاويات النفايات مغطاة وتُفرّغ دوريًا',0,'حاوية النفايات ممتلئة وغير مغطاة']]],
+['السلامة الكهربائية',[['لا توجد توصيلات أو أسلاك مكشوفة',1,'أسلاك مكشوفة خلف لوحة التحكم'],['لوحات الكهرباء مغلقة ومعلّمة',0,'باب لوحة الكهرباء مفتوح وبدون ملصق تحذير'],['المقابس غير محمّلة فوق طاقتها',0,'توصيلة متعددة محمّلة بخمسة أجهزة']]],
+['الإسعافات الأولية',[['حقيبة الإسعاف مكتملة وصالحة',0,'نقص في الضمادات ومعقم منتهي الصلاحية'],['يتواجد شخص مدرّب على الإسعاف في كل مناوبة',0,'لا يوجد مدرّب في المناوبة المسائية']]],
+['السجلات والوثائق',[['سجل الصيانة الدورية محدّث',0,'آخر تحديث للسجل قبل ثلاثة أشهر'],['تصاريح العمل سارية ومعلقة',0,'تصريح العمل الساخن منتهي'],['سجل الزوار مستخدم ومكتمل',0,'خانات التوقيع غير مكتملة']]]];
+const T2=[['استلام وتخزين المواد',[['المواد مرقّمة ومطابقة لبطاقات الصنف',0,'ثلاثة أصناف بدون بطاقات'],['المواد الخطرة معزولة ومعلّمة',1,'عبوات مذيبات بجانب مواد ورقية'],['الصرف حسب مبدأ الوارد أولًا يُصرف أولًا',0,'صرف من دفعة حديثة قبل القديمة']]],
+['الجرد والرقابة',[['الجرد الدوري منفّذ وموثّق',0,'لم يُنفّذ جرد الربع الأخير'],['الرصيد الفعلي مطابق للنظام',0,'فرق في رصيد صنفين'],['الأصناف الراكدة محصورة',0,'لا يوجد كشف بالأصناف الراكدة']]],
+['بيئة المستودع',[['درجة الحرارة والرطوبة ضمن الحدود',0,'الرطوبة 72% دون إجراء'],['الإضاءة والتهوية كافية',0,'ثلاث وحدات إضاءة معطلة']]]];
+const mkTpl=(id,name,arr)=>({id,name,secs:arr.map(([sn,its])=>({id:uid(),name:sn,items:its.map(([text,crit,hint])=>({id:uid(),text,w:crit?2:1,crit:!!crit,hint}))}))});
+const copy=o=>JSON.parse(JSON.stringify(o));
+function demoPhoto(hue){const svg=`<svg xmlns='http://www.w3.org/2000/svg' width='640' height='480'><defs><linearGradient id='g' x1='0' y1='0' x2='0' y2='1'><stop offset='0' stop-color='hsl(${hue},22%,70%)'/><stop offset='1' stop-color='hsl(${hue},28%,32%)'/></linearGradient></defs><rect width='640' height='480' fill='url(#g)'/><rect x='60' y='170' width='230' height='250' fill='hsl(${hue},20%,24%)' opacity='.75'/><rect x='320' y='230' width='250' height='190' fill='hsl(${hue},25%,48%)' opacity='.85'/><rect x='360' y='260' width='60' height='60' fill='hsl(${hue},30%,70%)' opacity='.6'/><circle cx='520' cy='110' r='44' fill='#fff' opacity='.3'/><rect y='436' width='640' height='44' fill='rgba(0,0,0,.5)'/><text x='620' y='465' font-family='Tahoma' font-size='20' fill='#fff' text-anchor='end'>صورة تجريبية</text></svg>`;return 'data:image/svg+xml;charset=utf-8,'+encodeURIComponent(svg)}
+function seed(){
+let s=11;const R=()=>(s=s*16807%2147483647)/2147483647;
+const D={v:1,cur:'u1',org:{name:'مؤسسة تجريبية',unit:'وحدة التدقيق الداخلي',logo:'',th:[90,75,60],lv:copy(DEF_LV)},dirs:[],depts:[],locs:[],users:[],people:[],tpls:[],rounds:[],log:[]};
+D.people=[['p1','خالد منصور','مشرف الصيانة','k.mansour@example.org'],['p2','عبير سعيد','رئيسة المستودعات','a.saeed@example.org'],['p3','يوسف نمر','مسؤول السلامة','y.nimer@example.org'],['p4','هبة داود','مشرفة المختبرات','h.dawood@example.org'],['p5','عمر قاسم','مسؤول الحركة','o.qasem@example.org'],['p6','سناء حمدان','رئيسة الأرشيف','s.hamdan@example.org']].map(([id,name,title,email])=>({id,name,title,email}));
+const S=[['d1','دائرة الخدمات العامة',[['قسم الصيانة',[['ورشة الصيانة الرئيسية','p1'],['غرفة المولدات','p3']]],['قسم النقل والحركة',[['كراج المركبات','p5'],['محطة الوقود','p5']]]]],
+['d2','دائرة الشؤون الإدارية',[['قسم المستودعات',[['المستودع المركزي','p2'],['مستودع القرطاسية','p2']]],['قسم الأرشيف',[['الأرشيف العام','p6'],['غرفة الحفظ الدائم','p6']]]]],
+['d3','دائرة الخدمات الصحية',[['قسم المختبرات',[['المختبر الرئيسي','p4'],['مختبر العينات','p4']]],['قسم العيادات',[['العيادة الخارجية','p3'],['الصيدلية','p3']]]]]];
+S.forEach(([id,name,depts])=>{D.dirs.push({id,name});depts.forEach(([dn,locs])=>{const did=uid();D.depts.push({id:did,dir:id,name:dn});locs.forEach(([ln,own])=>D.locs.push({id:uid(),dept:did,name:ln,owner:own}))})});
+D.users=[{id:'u1',name:'سامر الحسن',email:'s.hasan@example.org',role:'admin',dirs:['d1','d2','d3']},{id:'u2',name:'ليلى عوض',email:'l.awad@example.org',role:'auditor',dirs:['d1','d2']},{id:'u3',name:'محمد العلي',email:'m.ali@example.org',role:'auditor',dirs:['d3']},{id:'u4',name:'رنا خليل',email:'r.khalil@example.org',role:'viewer',dirs:['d1']},{id:'u5',name:'هاني يوسف',email:'h.yousef@example.org',role:'viewer',dirs:['d2','d3']}];
+D.tpls=[mkTpl('t1','السلامة والصحة المهنية',T1),mkTpl('t2','المستودعات والتخزين',T2)];
+const t0=today();
+D.locs.forEach((l,li)=>{const dept=D.depts.find(x=>x.id===l.dept),dir=dept.dir,tpl=dept.name.includes('المستودعات')?D.tpls[1]:D.tpls[0];const q=.5+R()*.32;
+[176,140,104,68,33,10].forEach((ago,k)=>{if(k===5&&R()<.45)return;const date=addDays(t0,-(ago+Math.floor(R()*7)));const qk=Math.min(.97,q+k*.035-R()*.07);const age=daysBetween(date,t0);
+const r={id:uid(),no:'',loc:l.id,tpl:tpl.id,tplName:tpl.name,date,aud:dir==='d3'?'u3':(R()<.6?'u2':'u1'),status:age>20?'approved':'done',secs:copy(tpl.secs),res:{}};
+let ph=age<40;
+r.secs.forEach(sec=>sec.items.forEach(it=>{const x=R();let v=x<.05?'na':(R()<qk+(it.crit?.06:0)?'ok':'');if(!v){const y=R();v=y<.55?'p50':'nc'}const o={r:v};
+if(isF(v)){o.note=it.hint;o.sev=it.crit&&v==='nc'?'high':v==='p50'&&R()<.6?'low':R()<.45?'med':'low';o.asg=l.owner;o.due=addDays(date,14);
+o.st=age>50?(R()<.85?'closed':'progress'):age>20?(R()<.5?'closed':R()<.5?'progress':'open'):(R()<.35?'progress':'open');
+if(o.st==='closed'){const c=addDays(date,5+Math.floor(R()*15));o.closed=c>t0?t0:c}
+if(ph){o.ph=[demoPhoto(Math.floor(R()*360))];ph=false}}
+r.res[it.id]=o}));D.rounds.push(r)})});
+const l0=D.locs[0],tp=D.tpls[0],dr={id:uid(),no:'',loc:l0.id,tpl:tp.id,tplName:tp.name,date:t0,aud:'u1',status:'draft',secs:copy(tp.secs),res:{}};
+const marks=[['ok','ok','nc','na'],['ok','p50','ok'],['ok']];
+marks.forEach((m,si)=>m.forEach((v,ii)=>{const it=dr.secs[si].items[ii];const o={r:v};if(isF(v)){o.note=it.hint;o.sev=v==='nc'?'med':'low';o.asg=l0.owner;o.due=addDays(t0,14);o.st='open';o.ph=[demoPhoto(30+si*80)]}dr.res[it.id]=o}));
+D.rounds.push(dr);
+D.rounds.sort((a,b)=>a.date<b.date?-1:1).forEach((r,i)=>r.no=r.date.slice(0,4)+'-'+String(i+1).padStart(3,'0'));
+D.log=[{at:nowStamp(),u:'سامر الحسن',t:'بدء جولة جديدة على ورشة الصيانة الرئيسية',ref:dr.id},{at:addDays(t0,-3)+' 10:12',u:'ليلى عوض',t:'تحديث حالة إجراء إلى قيد التنفيذ',ref:''},{at:addDays(t0,-9)+' 13:40',u:'سامر الحسن',t:'اعتماد جولة',ref:''}];
+return D}
+
+/* ---------- index, permissions, scoring ---------- */
+function index(){IX={dir:{},dept:{},loc:{},user:{},person:{},tpl:{}};D.dirs.forEach(x=>IX.dir[x.id]=x);D.depts.forEach(x=>IX.dept[x.id]=x);D.locs.forEach(x=>IX.loc[x.id]=x);D.users.forEach(x=>IX.user[x.id]=x);D.people.forEach(x=>IX.person[x.id]=x);D.tpls.forEach(x=>IX.tpl[x.id]=x)}
+function P(id){const loc=IX.loc[id]||{id:'',name:'مكان محذوف'};const dept=IX.dept[loc.dept]||{id:'',name:'—'};const dir=IX.dir[dept.dir]||{id:'',name:'—'};return{loc,dept,dir}}
+const me=()=>IX.user[D.cur]||{id:D.cur,name:'',email:'',role:'disabled',dirs:[]};
+const isAdmin=()=>me().role==='admin';
+const isViewer=()=>me().role==='viewer';
+const myDirs=()=>isAdmin()?D.dirs.map(d=>d.id):(me().dirs||[]);
+const canSee=id=>myDirs().includes(id);
+const canAudit=id=>isAdmin()||(me().role==='auditor'&&(me().dirs||[]).includes(id));
+const visRounds=()=>D.rounds.filter(r=>canSee(P(r.loc).dir.id));
+const canEditRound=r=>r.status==='draft'&&canAudit(P(r.loc).dir.id)&&(isAdmin()||r.aud===D.cur);
+const canTasks=r=>canAudit(P(r.loc).dir.id);
+const DEF_LV=[{k:'ok',v:1,t:'مطابق'},{k:'p50',v:.5,t:'يحتاج تحسين'},{k:'nc',v:0,t:'مخالف'}];
+const lvOf=k=>D.org.lv.find(l=>l.k===k);
+const val=k=>{const l=lvOf(k);return l?+l.v:null};
+const lvT=k=>k==='na'?'لا ينطبق':lvOf(k)?.t||'غير مقيّم';
+const fmtV=v=>String(+v).replace(/^0\./,'0.');
+const isF=k=>k==='nc'||k==='p50';
+function migrate(o){if(!o.org.lv||o.org.lv.some(l=>l.k==='p75')){const old=o.org.lv||[];const t=k=>(old.find(l=>l.k===k)||{}).t;o.org.lv=[{k:'ok',v:1,t:t('ok')||'مطابق'},{k:'p50',v:.5,t:'يحتاج تحسين'},{k:'nc',v:0,t:t('nc')||'مخالف'}];(o.rounds||[]).forEach(r=>Object.values(r.res||{}).forEach(x=>{if(x.r==='p75')x.r='p50'}))}return o}
+function score(r){let got=0,tot=0,nc=0,part=0,crit=0,na=0,pend=0,okn=0;for(const s of r.secs)for(const it of s.items){const x=r.res[it.id];const w=+it.w||1;if(!x||!x.r){pend++;continue}if(x.r==='na'){na++;continue}const v=val(x.r);if(v==null){pend++;continue}tot+=w;got+=w*v;if(x.r==='ok')okn++;else if(x.r==='nc'){nc++;if(it.crit)crit++}else part++}return{pct:tot?Math.round(got/tot*100):null,ok:okn,nc,part,f:nc+part,crit,na,pend,all:okn+nc+part+na+pend}}
+function secScore(r,s){let got=0,t=0,nc=0;for(const it of s.items){const x=r.res[it.id];if(!x||!x.r||x.r==='na')continue;const v=val(x.r);if(v==null)continue;const w=+it.w||1;t+=w;got+=w*v;if(isF(x.r))nc++}return{pct:t?Math.round(got/t*100):null,nc}}
+function grade(p){if(p==null)return{t:'لم تُقيّم',c:'na'};const[a,b,c]=D.org.th;return p>=a?{t:'ممتاز',c:'ok'}:p>=b?{t:'جيد',c:'ok'}:p>=c?{t:'مقبول',c:'warn'}:{t:'ضعيف',c:'nc'}}
+function grade2(s){const g=grade(s.pct);if(s.crit&&g.t==='ممتاز')return{t:'جيد',c:'ok',why:'خُفّض بسبب مخالفة حرجة'};return g}
+const pctC=p=>p==null?'na':p>=D.org.th[1]?'ok':p>=D.org.th[2]?'warn':'nc';
+const avg=v=>v.length?Math.round(v.reduce((s,x)=>s+x,0)/v.length):null;
+function scopeRounds(sc){return visRounds().filter(r=>{const p=P(r.loc);return(!sc.dir||p.dir.id===sc.dir)&&(!sc.dept||p.dept.id===sc.dept)&&(!sc.loc||p.loc.id===sc.loc)})}
+function currentPct(rs){const by={};rs.forEach(r=>(by[r.loc]=by[r.loc]||[]).push(r));const a=[],b=[];Object.values(by).forEach(l=>{l.sort((x,y)=>x.date<y.date?1:-1);const p0=score(l[0]).pct;if(p0!=null)a.push(p0);if(l[1]){const p1=score(l[1]).pct;if(p1!=null)b.push(p1)}});return{now:avg(a),prev:avg(b)}}
+function actions(rs){const out=[];for(const r of rs){if(r.status==='draft')continue;for(const s of r.secs)for(const it of s.items){const x=r.res[it.id];if(x&&isF(x.r))out.push({r,s,it,x})}}return out}
+const late=a=>a.x.st!=='closed'&&a.x.due&&a.x.due<today();
+function findItem(r,id){for(const s of r.secs)for(const it of s.items)if(it.id===id)return it;return null}
+const curR=()=>D.rounds.find(x=>x.id===ui.rid);
+const bar=(p,c)=>`<div class="bar"><i class="${c||pctC(p)}" style="width:${p??0}%"></i></div>`;
+const chip=(k,t)=>`<span class="chip ${k}">${esc(t)}</span>`;
+const pTxt=p=>p==null?'—':p+'%';
+
+/* ---------- header ---------- */
+const ICON={dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',rounds:'<path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="m9 13 2 2 4-4"/>',tasks:'<path d="M10 6h10M10 12h10M10 18h10"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',settings:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'};
+const logo=()=>D.org.logo?`<img class="lg" src="${esc(D.org.logo)}" alt="">`:`<svg class="lg" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="rgba(255,255,255,.16)"/><rect x="10" y="8" width="16" height="21" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="14" y="6" width="8" height="4" rx="1.5" fill="#fff"/><path d="m13.5 19 3 3 6-6" fill="none" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+function renderHdr(){const u=me();const nav=[['dash','الرئيسية'],['rounds','الجولات'],['tasks','المهام'],['settings','الإعدادات']];const cur=ui.view==='round'||ui.view==='report'?'rounds':ui.view;
+hdr.innerHTML=`<div class="brand">${logo()}<span>${esc(D.org.name)}</span></div><nav class="nav" aria-label="التنقل">${nav.map(([v,t])=>`<button class="${cur===v?'on':''}" data-act="go" data-v="${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[v]}</svg><span>${t}</span></button>`).join('')}</nav><div class="who"><span id="syncst" class="sync s${syncState}">${['محفوظ','جارٍ الحفظ…','لم يُحفظ'][syncState]}</span><span class="me">${esc(u.name)} · ${ROLE[u.role]||''}</span><button class="btn sm wbtn" data-act="logout">خروج</button></div>`}
+
+/* ---------- shared bits ---------- */
+function scopeName(){const s=ui.sc;return s.loc?IX.loc[s.loc]?.name:s.dept?IX.dept[s.dept]?.name:s.dir?IX.dir[s.dir]?.name:(myDirs().length===D.dirs.length?'كل الدوائر':'الدوائر المتاحة لك')}
+function scopeSel(){const dirs=D.dirs.filter(d=>canSee(d.id)),depts=ui.sc.dir?D.depts.filter(d=>d.dir===ui.sc.dir):[],locs=ui.sc.dept?D.locs.filter(l=>l.dept===ui.sc.dept):[];
+const o=(arr,sel)=>arr.map(x=>`<option value="${x.id}" ${x.id===sel?'selected':''}>${esc(x.name)}</option>`).join('');
+return `<div class="scope"><label class="vh" for="sc-dir">الدائرة</label><select id="sc-dir" data-sc="dir"><option value="">كل الدوائر</option>${o(dirs,ui.sc.dir)}</select><label class="vh" for="sc-dept">القسم</label><select id="sc-dept" data-sc="dept" ${ui.sc.dir?'':'disabled'}><option value="">كل الأقسام</option>${o(depts,ui.sc.dept)}</select><label class="vh" for="sc-loc">المكان</label><select id="sc-loc" data-sc="loc" ${ui.sc.dept?'':'disabled'}><option value="">كل الأماكن</option>${o(locs,ui.sc.loc)}</select></div>`}
+function crumbs(){const s=ui.sc,c=[`<button data-act="crumb" data-l="all">${myDirs().length===D.dirs.length?'كل الدوائر':'دوائري'}</button>`];if(s.dir)c.push(`<button data-act="crumb" data-l="dir">${esc(IX.dir[s.dir]?.name)}</button>`);if(s.dept)c.push(`<button data-act="crumb" data-l="dept">${esc(IX.dept[s.dept]?.name)}</button>`);if(s.loc)c.push(`<span>${esc(IX.loc[s.loc]?.name)}</span>`);return `<nav class="crumbs" aria-label="المستوى">${c.join('<span>‹</span>')}</nav>`}
+
+/* ---------- dashboard ---------- */
+function trend(rs){const t=new Date(),out=[];for(let i=6;i>=0;i--){const d=new Date(t.getFullYear(),t.getMonth()-i,1);const k=d.getFullYear()+'-'+pad(d.getMonth()+1);const v=rs.filter(r=>r.date.slice(0,7)===k).map(r=>score(r).pct).filter(p=>p!=null);out.push({lab:MON[d.getMonth()],v:avg(v),n:v.length})}return out}
+function drawTrend(s,data){const W=s.clientWidth,H=s.clientHeight;if(!W||!H)return;const m={t:34,b:32,l:34,r:50};const vals=data.filter(d=>d.v!=null).map(d=>d.v);
+if(!vals.length){s.innerHTML=`<text x="${W/2}" y="${H/2}" text-anchor="middle" class="ax">لا توجد جولات مكتملة في هذه الفترة</text>`;return}
+const lo=Math.max(0,Math.min(60,Math.floor((Math.min(...vals)-8)/10)*10)),hi=100,n=data.length,step=(W-m.l-m.r)/(n-1);
+const X=i=>W-m.r-14-i*(step-14/(n-1)),Y=v=>m.t+(hi-v)/(hi-lo)*(H-m.t-m.b);
+let g='';for(let v=lo;v<=hi;v+=10){if(W<520&&(v-lo)%20)continue;g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" class="gl"/><text x="${W-m.r+8}" y="${Y(v)+4}" class="ax">${v}%</text>`}
+const th=D.org.th[0];if(th>lo)g+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(th)}" y2="${Y(th)}" class="tl"/><text x="${m.l}" y="${Y(th)-6}" class="ax">الهدف ${th}%</text>`;
+const pts=data.map((d,i)=>({...d,x:X(i)})).filter(d=>d.v!=null);
+if(pts.length>1){g+=`<path class="ar" d="M${pts[0].x},${Y(lo)} ${pts.map(p=>`L${p.x},${Y(p.v)}`).join(' ')} L${pts[pts.length-1].x},${Y(lo)}Z"/><path class="ln" d="${pts.map((p,i)=>`${i?'L':'M'}${p.x},${Y(p.v)}`).join(' ')}"/>`}
+data.forEach((d,i)=>{if(W<520&&(n-1-i)%2)return;g+=`<text x="${X(i)}" y="${H-8}" text-anchor="middle" class="ax">${d.lab}</text>`});
+pts.forEach((p,i)=>{const last=i===pts.length-1;g+=`<circle cx="${p.x}" cy="${Y(p.v)}" r="${last?6:4}" class="pt"/>`;if(W>=520||last)g+=`<text x="${p.x}" y="${Y(p.v)-12}" text-anchor="middle" class="vl" style="font-size:${last?17:13}px">${p.v}%</text>`});
+s.innerHTML=g}
+const trendRO=new ResizeObserver(()=>{const s=document.getElementById('trend');if(s)drawTrend(s,ui.trend)});
+function children(sc,rs){
+if(sc.loc)return rs.filter(r=>r.loc===sc.loc).sort((a,b)=>a.date<b.date?1:-1).map(r=>{const s=score(r);return{name:fd(r.date),sub:`${IX.user[r.aud]?.name||''} · ${s.f} ملاحظة`,pct:s.pct,act:'open-round',id:r.id}});
+let kids,key;if(sc.dept){kids=D.locs.filter(l=>l.dept===sc.dept);key='loc'}else if(sc.dir){kids=D.depts.filter(d=>d.dir===sc.dir);key='dept'}else{kids=D.dirs.filter(d=>canSee(d.id));key='dir'}
+return kids.map(k=>{const sub=rs.filter(r=>P(r.loc)[key].id===k.id);const c=currentPct(sub),op=actions(sub).filter(a=>a.x.st!=='closed').length;return{name:k.name,sub:`${sub.length} جولة · ${op} ملاحظة مفتوحة`,pct:c.now,act:'drill',lvl:key,id:k.id}}).sort((a,b)=>(b.pct??-1)-(a.pct??-1))}
+function topItems(rs){const m={};for(const r of rs)for(const s of r.secs)for(const it of s.items){const x=r.res[it.id];if(!x||!x.r||x.r==='na')continue;const v=val(x.r);if(v==null)continue;const o=m[it.text]=m[it.text]||{text:it.text,sec:s.name,crit:it.crit,nc:0,ev:0,sum:0,last:''};o.ev++;o.sum+=v;if(isF(x.r)){o.nc++;if(r.date>o.last)o.last=r.date}}return Object.values(m).filter(o=>o.nc).map(o=>({...o,avg:Math.round(o.sum/o.ev*100)})).sort((a,b)=>a.avg-b.avg||b.nc-a.nc).slice(0,7)}
+function byPerson(acts){const m={};acts.forEach(a=>{const k=a.x.asg||'';const o=m[k]=m[k]||{id:k,name:IX.person[k]?.name||'غير محدد',open:0,late:0,closed:0};if(a.x.st==='closed')o.closed++;else{o.open++;if(late(a))o.late++}});return Object.values(m).sort((a,b)=>b.late-a.late||b.open-a.open)}
+function vDash(){
+const sc=ui.sc,all=scopeRounds(sc),rs=all.filter(r=>r.status!=='draft'),nm=scopeName();
+const c=currentPct(rs),acts=actions(rs),open=acts.filter(a=>a.x.st!=='closed'),od=acts.filter(late),closed=acts.length-open.length,crit=open.filter(a=>a.it.crit&&a.x.r==='nc').length;
+const d=c.now!=null&&c.prev!=null?c.now-c.prev:null,g=grade(c.now),locsN=new Set(rs.map(r=>r.loc)).size;
+ui.trend=trend(rs);const kids=children(sc,rs),top=topItems(rs),ppl=byPerson(acts),recent=all.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,6);
+const kidT=sc.loc?'جولات هذا المكان':sc.dept?'مقارنة الأماكن':sc.dir?'مقارنة الأقسام':'مقارنة الدوائر';
+const finding=c.now==null?`لا توجد جولات مكتملة في ${nm} بعد`:`المطابقة في ${nm} ${c.now}%${d?`، ${d>0?'بارتفاع':'بانخفاض'} ${Math.abs(d)} ${Math.abs(d)<=10&&Math.abs(d)>2?'نقاط':'نقطة'}`:''}`;
+const sts={open:0,progress:0,closed:0};acts.forEach(a=>sts[a.x.st||'open']++);const T=acts.length||1;
+const sev={high:0,med:0,low:0};open.forEach(a=>sev[a.x.sev||'med']++);
+return `${crumbs()}<div class="row" style="align-items:flex-start"><div style="flex:1 1 420px"><h1>${esc(finding)}</h1><p class="sub">${c.now!=null?`التقييم العام: <b class="c-${g.c}">${g.t}</b>. محسوبة بالعلامات (مطابق 1، يحتاج تحسين 0.5، مخالف 0، ولا ينطبق خارج الحساب) من آخر جولة لكل مكان، مقارنة بالجولة التي قبلها.`:'ابدأ أول جولة لتظهر المؤشرات هنا.'}</p></div><div class="row noprint">${scopeSel()}<button class="btn sm" data-act="print">طباعة اللوحة</button></div></div>
+<div class="kpis">
+<div class="kpi"><div class="k">نسبة المطابقة الحالية</div><div class="v c-${pctC(c.now)}">${pTxt(c.now)}</div><div class="d">${d==null?'لا توجد جولة سابقة للمقارنة':`${d>0?'▲':d<0?'▼':'='} ${Math.abs(d)} عن الجولات السابقة`}</div></div>
+<div class="kpi"><div class="k">الجولات المكتملة</div><div class="v">${rs.length}</div><div class="d">في ${locsN} ${locsN>2&&locsN<11?'أماكن':'مكان'}${all.length>rs.length?` · ${all.length-rs.length} مسودة`:''}</div></div>
+<div class="kpi"><div class="k">ملاحظات مفتوحة</div><div class="v ${open.length?'c-warn':''}">${open.length}</div><div class="d">${crit?`<b class="c-nc">${crit} حرجة</b>`:'لا توجد مخالفات حرجة مفتوحة'}</div></div>
+<div class="kpi"><div class="k">إجراءات متأخرة</div><div class="v ${od.length?'c-nc':''}">${od.length}</div><div class="d">تجاوزت موعد التصحيح</div></div>
+<div class="kpi"><div class="k">نسبة إغلاق الملاحظات</div><div class="v">${acts.length?Math.round(closed/acts.length*100)+'%':'—'}</div><div class="d">${closed} من ${acts.length} ملاحظة</div></div></div>
+<div class="dgrid"><section class="card"><h2>تطور نسبة المطابقة شهريًا</h2><div class="fig"><svg id="trend" role="img" aria-label="منحنى نسبة المطابقة خلال آخر سبعة أشهر"></svg></div></section>
+<section class="card"><h2>${kidT}</h2><div class="rows">${kids.map(k=>`<button class="rw" data-act="${k.act}" data-lvl="${k.lvl||''}" data-id="${k.id}"><span class="nm">${esc(k.name)}<small>${esc(k.sub)}</small></span>${bar(k.pct)}<span class="pc c-${pctC(k.pct)}">${pTxt(k.pct)}</span></button>`).join('')||'<p class="empty">لا توجد بيانات</p>'}</div></section></div>
+<div class="g2"><section class="card"><h2>${sc.loc?'المخالفات المتكررة في هذا المكان':'أضعف البنود'}</h2>${top.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>البند</th><th class="num">متوسط العلامة</th><th class="num">مرات الملاحظة</th><th>آخر مرة</th></tr></thead><tbody>${top.map(o=>`<tr><td>${esc(o.text)}${o.crit?'<span class="tag crit">حرج</span>':''}${o.nc>1&&sc.loc?'<span class="tag">متكررة</span>':''}<div class="mute" style="font-size:13px">${esc(o.sec)}</div></td><td class="num c-${pctC(o.avg)}"><b>${o.avg}%</b></td><td class="num">${o.nc} من ${o.ev}</td><td class="nw">${fd(o.last)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">لا توجد مخالفات</p>'}</section>
+<section class="card"><h2>متابعة الإجراءات التصحيحية</h2><div class="stk" aria-hidden="true"><i style="width:${sts.closed/T*100}%;background:var(--ok)"></i><i style="width:${sts.progress/T*100}%;background:var(--b2)"></i><i style="width:${sts.open/T*100}%;background:var(--warn)"></i></div>
+<div class="leg"><span><b style="background:var(--ok)"></b>مغلقة ${sts.closed}</span><span><b style="background:var(--b2)"></b>قيد التنفيذ ${sts.progress}</span><span><b style="background:var(--warn)"></b>مفتوحة ${sts.open}</span><span class="mute">خطورة المفتوحة: عالية ${sev.high} · متوسطة ${sev.med} · منخفضة ${sev.low}</span></div>
+<div class="scroll mt"><table class="tbl stack"><thead><tr><th>المكلّف</th><th class="num">مفتوحة</th><th class="num">متأخرة</th><th class="num">مغلقة</th></tr></thead><tbody>${ppl.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.open}</td><td class="num ${p.late?'c-nc':''}">${p.late}</td><td class="num">${p.closed}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">لا توجد إجراءات</td></tr>'}</tbody></table></div></section></div>
+<section class="card mt"><div class="row"><h2 style="margin:0">آخر الجولات</h2><span class="sp"></span><button class="lnk noprint" data-act="go" data-v="rounds">كل الجولات</button></div>${roundsTable(recent)}</section>`}
+
+/* ---------- rounds list ---------- */
+function roundsTable(rs){if(!rs.length)return '<p class="empty">لا توجد جولات ضمن هذا النطاق</p>';return `<div class="scroll"><table class="tbl stack"><thead><tr><th>رقم</th><th>التاريخ</th><th>المكان</th><th>القائمة</th><th>المدقق</th><th class="num">المطابقة</th><th class="num">ملاحظات</th><th>الحالة</th></tr></thead><tbody>${rs.map(r=>{const p=P(r.loc),s=score(r);return `<tr class="click" data-act="open-round" data-id="${r.id}"><td class="nw"><button class="lnk" data-act="open-round" data-id="${r.id}">${esc(r.no)}</button></td><td class="nw">${fd(r.date)}</td><td>${esc(p.loc.name)}<div class="mute" style="font-size:13px">${esc(p.dept.name)} · ${esc(p.dir.name)}</div></td><td>${esc(r.tplName)}</td><td>${esc(IX.user[r.aud]?.name||'')}</td><td class="num c-${pctC(s.pct)}"><b>${pTxt(s.pct)}</b></td><td class="num">${s.f}</td><td>${chip(r.status,RST[r.status])}</td></tr>`}).join('')}</tbody></table></div>`}
+function vRounds(){let rs=scopeRounds(ui.sc);if(ui.rf!=='all')rs=rs.filter(r=>r.status===ui.rf);rs.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);const canNew=D.dirs.some(d=>canAudit(d.id));
+return `<div class="row"><div style="flex:1 1 300px"><h1>الجولات</h1><p class="sub">${rs.length} جولة ضمن صلاحياتك${isViewer()?' · صلاحية مشاهدة فقط':''}</p></div>${canNew?'<button class="btn pri" data-act="newround">+ جولة جديدة</button>':''}</div>
+<div class="row" style="margin-bottom:12px">${scopeSel()}<label class="vh" for="rf">الحالة</label><select id="rf" data-rf style="width:auto;flex:0 1 160px"><option value="all">كل الحالات</option>${Object.entries(RST).map(([k,v])=>`<option value="${k}" ${ui.rf===k?'selected':''}>${v}</option>`).join('')}</select></div>${roundsTable(rs)}`}
+
+/* ---------- round ---------- */
+function detail(r,it,x,ed){const nc=isF(x.r),tm=canTasks(r)&&r.status!=='draft',k=it.id,dis=ed?'':'disabled';
+return `<div class="det"><label class="f" for="n-${k}">الملاحظة<textarea id="n-${k}" data-fld="note" data-it="${k}" ${dis} placeholder="${it.hint?'مثال: '+esc(it.hint):'اكتب الملاحظة'}">${esc(x.note||'')}</textarea></label>
+${nc?`<div class="g4"><label class="f" for="s-${k}">الخطورة<select id="s-${k}" data-fld="sev" data-it="${k}" ${dis}>${Object.entries(SEV).map(([a,b])=>`<option value="${a}" ${x.sev===a?'selected':''}>${b}</option>`).join('')}</select></label>
+<label class="f" for="a-${k}">المكلّف بالتصحيح<select id="a-${k}" data-fld="asg" data-it="${k}" ${dis}><option value="">غير محدد</option>${D.people.map(p=>`<option value="${p.id}" ${x.asg===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></label>
+<label class="f" for="d-${k}">موعد التصحيح<input id="d-${k}" type="date" data-fld="due" data-it="${k}" value="${esc(x.due||'')}" ${dis}></label>
+<label class="f" for="t-${k}">حالة الإجراء<select id="t-${k}" data-fld="st" data-it="${k}" ${ed||tm?'':'disabled'}>${Object.entries(AST).map(([a,b])=>`<option value="${a}" ${(x.st||'open')===a?'selected':''}>${b}</option>`).join('')}</select></label></div>`:''}
+<div class="phs">${(x.ph||[]).map((src,i)=>`<button class="ph" data-act="photo" data-it="${k}" data-i="${i}" aria-label="عرض الصورة ${i+1}"><img src="${esc(phSrc(src))}" alt=""></button>`).join('')}${ed||tm?`<label class="addph"><input type="file" accept="image/*" multiple data-photo="${k}"><span>+ صورة<br><small class="mute">كاميرا أو معرض</small></span></label>`:''}</div></div>`}
+function itemRow(r,it,n,ed){const x=r.res[it.id]||{},st=x.r||'',open=isF(st)||ui.open[it.id]||(x.ph&&x.ph.length);
+return `<div class="item ${st}" id="it-${it.id}"><div class="no">${n}</div><div class="tx">${esc(it.text)}${it.crit?'<span class="tag crit">حرج</span>':''}${it.custom?'<span class="tag">مضاف للجولة</span>':''}${!open&&x.note?`<div class="note">${esc(x.note)}</div>`:''}${!open&&ed&&st?`<div><button class="lnk" data-act="toggle" data-it="${it.id}">+ ملاحظة أو صورة</button></div>`:''}</div>
+<div class="seg" role="group" aria-label="نتيجة البند">${D.org.lv.map(l=>({k:l.k,b:{ok:'✓',p50:'!',nc:'✕'}[l.k]||'•',t:l.t})).concat([{k:'na',b:'–',t:'لا ينطبق'}]).map(o=>`<button class="${o.k} ${st===o.k?'on':''}" data-act="mark" data-it="${it.id}" data-v="${o.k}" ${ed?'':'disabled'} aria-pressed="${st===o.k}" ><b aria-hidden="true">${o.b}</b><span>${esc(o.t)}</span></button>`).join('')}</div>${open?detail(r,it,x,ed):''}</div>`}
+function vRound(){const r=curR();if(!r||!canSee(P(r.loc).dir.id)){ui.view='rounds';return vRounds()}
+const p=P(r.loc),s=score(r),g=grade2(s),ed=canEditRound(r),done=s.all-s.pend,C=2*Math.PI*52,dash=(s.pct??0)/100*C;
+const why=ed?'':r.status!=='draft'?`الجولة ${RST[r.status]} ومقفلة للتعديل${isAdmin()?'، ويمكنك إعادة فتحها':''}.`:isViewer()?'لديك صلاحية مشاهدة فقط.':!canAudit(p.dir.id)?'هذه الدائرة خارج صلاحيات التدقيق لديك.':'هذه الجولة لمدقق آخر.';
+let n=0;const f=ui.filt;
+const secs=r.secs.map(sec=>{const ss=secScore(r,sec);let rows='',naRows='',naN=0;sec.items.forEach(it=>{n++;const st=(r.res[it.id]||{}).r||'';if(st==='na'){if(f==='all'){naN++;naRows+=itemRow(r,it,n,ed)}return}if(f==='nc'&&!isF(st))return;if(f==='pend'&&st)return;rows+=itemRow(r,it,n,ed)});if(!rows&&!naN&&f!=='all')return '';
+const naG=naN?`<details class="nagrp" data-sec="${sec.id}"${ui.naOpen[sec.id]?' open':''}><summary>بنود لا تنطبق (${naN}) <span class="mute">خارج الحساب، اضغط للعرض</span></summary>${naRows}</details>`:'';
+const dn=sec.items.filter(it=>(r.res[it.id]||{}).r).length,cl=f==='all'&&ui.secClosed[sec.id];
+return `<section class="sec${cl?' closed':''}"><button class="sech" data-act="sectog" data-sec="${sec.id}" aria-expanded="${!cl}"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="st">${esc(sec.name)}</span><span class="si">${dn} من ${sec.items.length}${ss.nc?` · <span class="c-nc">${ss.nc} ملاحظة</span>`:''}</span><span class="sp"></span>${bar(ss.pct)}<b class="c-${pctC(ss.pct)} nw">${pTxt(ss.pct)}</b></button><div class="secb">${rows}${naG}${ed&&f==='all'?`<button class="lnk" data-act="additem" data-sec="${sec.id}">+ إضافة بند لهذا المحور في هذه الجولة</button>`:''}</div></section>`}).join('');
+const allCl=r.secs.every(x=>ui.secClosed[x.id]);
+const hist=D.log.filter(l=>l.ref===r.id);
+return `<div class="noprint crumbs"><button data-act="go" data-v="rounds">الجولات</button><span>‹</span><span>${esc(r.no)}</span></div>
+<div class="rhead"><svg viewBox="0 0 120 120" class="ring" role="img" aria-label="نسبة المطابقة ${pTxt(s.pct)}"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rv ${pctC(s.pct)}" stroke-dasharray="${dash} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="64" text-anchor="middle" class="rp">${pTxt(s.pct)}</text><text x="60" y="86" text-anchor="middle" class="rg">${g.t}</text></svg>
+<div><h1>${esc(p.loc.name)}</h1><div class="meta"><span>${esc(p.dept.name)} · ${esc(p.dir.name)}</span><span>التاريخ <b>${fd(r.date)}</b></span><span>المدقق <b>${esc(IX.user[r.aud]?.name||'')}</b></span><span>القائمة <b>${esc(r.tplName)}</b></span><span>${chip(r.status,RST[r.status])}</span></div>
+<div class="meta mt"><span class="c-ok">${esc(lvT('ok'))} <b class="c-ok">${s.ok}</b></span><span class="c-warn">${esc(lvT('p50'))} <b class="c-warn">${s.part}</b></span><span class="c-nc">${esc(lvT('nc'))} <b class="c-nc">${s.nc}</b></span><span>لا ينطبق <b>${s.na}</b></span>${s.pend?`<span class="c-warn">غير مقيّم <b class="c-warn">${s.pend}</b></span>`:''}${s.crit?`<span class="c-nc">مخالفات حرجة <b class="c-nc">${s.crit}</b></span>`:''}${g.why?`<span class="mute">${g.why}</span>`:''}</div>
+<div class="row mt noprint"><button class="btn" data-act="report">التقرير والطباعة</button>${!isViewer()?`<button class="btn" data-act="email" ${s.f?'':'disabled'}>نص بريد الملاحظات</button>`:''}${ed?'<button class="btn pri" data-act="finish">إنهاء الجولة</button>':''}${isAdmin()&&r.status==='done'?'<button class="btn pri" data-act="approve">اعتماد وقفل</button>':''}${isAdmin()&&r.status!=='draft'?'<button class="btn" data-act="reopen">إعادة فتح</button>':''}${isAdmin()||ed?'<button class="btn dan" data-act="delround">حذف</button>':''}</div>${why?`<p class="mute mt">${why}</p>`:''}</div></div>
+<div class="rbar"><b class="c-${pctC(s.pct)}" style="font-size:18px">${pTxt(s.pct)}</b><div class="prog" aria-hidden="true"><i style="width:${s.all?done/s.all*100:0}%"></i></div><span>${done} من ${s.all} بند</span><div class="seg3" role="group" aria-label="تصفية البنود">${[['all','الكل'],['nc',`الملاحظات ${s.f}`],['pend',`غير المقيّمة ${s.pend}`]].map(([v,t])=>`<button class="${f===v?'on':''}" data-act="filt" data-v="${v}">${t}</button>`).join('')}</div>${f==='all'?`<button class="btn sm" data-act="secall" data-v="${allCl?'open':'close'}">${allCl?'فتح كل المحاور':'طي كل المحاور'}</button>`:''}</div>
+${secs||'<p class="empty">لا توجد بنود في هذا التصفية</p>'}
+<details class="mt card"><summary><b>سجل هذه الجولة</b> <span class="mute">(${hist.length})</span></summary>${hist.length?`<table class="tbl mt"><tbody>${hist.map(l=>`<tr><td class="nw">${esc(l.at)}</td><td>${esc(l.u)}</td><td>${esc(l.t)}</td></tr>`).join('')}</tbody></table>`:'<p class="mute mt">لا توجد أحداث مسجلة.</p>'}</details>`}
+
+/* ---------- report ---------- */
+function vReport(){const r=curR();if(!r){ui.view='rounds';return vRounds()}const p=P(r.loc),s=score(r),g=grade2(s);
+const ncs=[];r.secs.forEach(sec=>sec.items.forEach(it=>{const x=r.res[it.id];if(x&&isF(x.r))ncs.push({sec,it,x})}));
+const res=v=>v==='na'?'لا ينطبق':`${lvT(v)} (${fmtV(val(v))})`;
+return `<div class="row noprint" style="margin-bottom:14px"><button class="btn" data-act="back-round">رجوع للجولة</button><span class="sp"></span>${!isViewer()&&ncs.length?'<button class="btn" data-act="email">نص البريد</button>':''}<button class="btn pri" data-act="print">طباعة أو حفظ PDF</button></div>
+<article class="report"><header class="rh"><div class="row">${D.org.logo?`<img src="${esc(D.org.logo)}" alt="" style="width:64px;height:64px;object-fit:contain">`:''}<div><div class="org">${esc(D.org.name)}</div><div class="mute">${esc(D.org.unit||'')}</div></div><span class="sp"></span><div style="text-align:end"><span class="mute">رقم الجولة</span><br><b>${esc(r.no)}</b></div></div><h1>تقرير جولة تدقيق: ${esc(p.loc.name)}</h1></header>
+<div class="kv"><div><span>الدائرة</span>${esc(p.dir.name)}</div><div><span>القسم</span>${esc(p.dept.name)}</div><div><span>المكان</span>${esc(p.loc.name)}</div><div><span>تاريخ الجولة</span>${fd(r.date)}</div><div><span>المدقق</span>${esc(IX.user[r.aud]?.name||'')}</div><div><span>قائمة التدقيق</span>${esc(r.tplName)}</div></div>
+<h2>الخلاصة</h2><div class="row" style="gap:24px"><div style="font-size:44px;font-weight:700;line-height:1" class="c-${pctC(s.pct)}">${pTxt(s.pct)}</div><div><b>التقييم: ${g.t}</b>${g.why?` <span class="mute">(${g.why})</span>`:''}<br>${esc(lvT('ok'))} ${s.ok} · ${esc(lvT('p50'))} ${s.part} · ${esc(lvT('nc'))} ${s.nc} · لا ينطبق ${s.na}${s.pend?` · غير مقيّم ${s.pend}`:''} · الحالة: ${RST[r.status]}</div></div>
+<h2>النتائج حسب المحور</h2><div class="scroll"><table class="tbl"><thead><tr><th>المحور</th><th class="num">البنود</th><th class="num">ملاحظات</th><th class="num">المطابقة</th></tr></thead><tbody>${r.secs.map(sec=>{const ss=secScore(r,sec);return `<tr><td>${esc(sec.name)}</td><td class="num">${sec.items.length}</td><td class="num">${ss.nc}</td><td class="num"><b>${pTxt(ss.pct)}</b></td></tr>`}).join('')}</tbody></table></div>
+<h2>الملاحظات (${ncs.length})</h2>${ncs.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>#</th><th>البند والملاحظة</th><th>العلامة</th><th>الخطورة</th><th>المكلّف</th><th>الموعد</th><th>الحالة</th></tr></thead><tbody>${ncs.map((o,i)=>`<tr><td class="num">${i+1}</td><td><b>${esc(o.it.text)}</b>${o.it.crit?'<span class="tag crit">حرج</span>':''}<div>${esc(o.x.note||'')}</div>${o.x.ph&&o.x.ph.length?`<div class="rphs">${o.x.ph.map(src=>`<img src="${esc(phSrc(src))}" alt="">`).join('')}</div>`:''}</td><td class="nw c-${o.x.r}">${esc(res(o.x.r))}</td><td>${chip(o.x.sev,SEV[o.x.sev]||'—')}</td><td>${esc(IX.person[o.x.asg]?.name||'غير محدد')}</td><td class="nw">${fd(o.x.due)}</td><td>${chip(o.x.st||'open',AST[o.x.st||'open'])}</td></tr>`).join('')}</tbody></table></div>`:'<p>لم تُرصد مخالفات.</p>'}
+<h2>قائمة البنود كاملة</h2><div class="scroll"><table class="tbl"><thead><tr><th>#</th><th>البند</th><th>النتيجة</th></tr></thead><tbody>${(()=>{let n=0;return r.secs.map(sec=>`<tr><td colspan="3"><b>${esc(sec.name)}</b></td></tr>`+sec.items.map(it=>{n++;const v=(r.res[it.id]||{}).r;if(v==='na')return '';return `<tr><td class="num">${n}</td><td>${esc(it.text)}</td><td class="nw ${v?'c-'+v:''}">${v?esc(res(v)):'غير مقيّم'}</td></tr>`}).join('')+(()=>{const na=sec.items.filter(it=>(r.res[it.id]||{}).r==='na').map(it=>esc(it.text));return na.length?`<tr><td></td><td colspan="2" class="mute" style="font-size:13px">لا ينطبق، خارج الحساب (${na.length}): ${na.join('، ')}</td></tr>`:''})()).join('')})()}</tbody></table></div>
+<div class="sigs"><div>المدقق<br><br>${esc(IX.user[r.aud]?.name||'')}</div><div>مسؤول الموقع<br><br>${esc(IX.person[p.loc.owner]?.name||'')}</div><div>الاعتماد<br><br>&nbsp;</div></div>
+<p class="mute mt" style="font-size:13px">صدر من نظام جولات التدقيق بتاريخ ${fd(today())}.</p></article>`}
+
+/* ---------- tasks ---------- */
+function vTasks(){const rs=scopeRounds(ui.sc);let a=actions(rs);const allA=a;const tf=ui.tf;
+if(tf.st==='active')a=a.filter(x=>x.x.st!=='closed');else if(tf.st==='late')a=a.filter(late);else if(tf.st!=='all')a=a.filter(x=>(x.x.st||'open')===tf.st);
+if(tf.who)a=a.filter(x=>(x.x.asg||'')===tf.who);a.sort((p,q)=>(p.x.due||'9')<(q.x.due||'9')?-1:1);
+const ppl=byPerson(allA).filter(p=>p.open);
+return `<div class="row"><div style="flex:1 1 300px"><h1>المهام والإجراءات التصحيحية</h1><p class="sub">${a.length} إجراء في هذا العرض · ${allA.filter(late).length} متأخر في النطاق</p></div></div>
+<div class="row" style="margin-bottom:12px">${scopeSel()}<label class="vh" for="tf-st">الحالة</label><select id="tf-st" data-tf="st" style="width:auto;flex:0 1 170px">${[['active','غير المغلقة'],['late','المتأخرة'],['open','مفتوحة'],['progress','قيد التنفيذ'],['closed','مغلقة'],['all','الكل']].map(([k,v])=>`<option value="${k}" ${tf.st===k?'selected':''}>${v}</option>`).join('')}</select><label class="vh" for="tf-who">المكلّف</label><select id="tf-who" data-tf="who" style="width:auto;flex:0 1 190px"><option value="">كل المكلّفين</option>${D.people.map(p=>`<option value="${p.id}" ${tf.who===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+${ppl.length&&!isViewer()?`<div class="panel" style="margin-bottom:14px"><h3>تذكير المكلّفين بالبريد</h3><div class="row">${ppl.map(p=>`<button class="btn sm" data-act="remind" data-id="${p.id}" ${p.id?'':'disabled'}>${esc(p.name)} · ${p.open} مفتوحة${p.late?` · <span class="c-nc">${p.late} متأخرة</span>`:''}</button>`).join('')}</div></div>`:''}
+${a.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>المخالفة</th><th>المكان</th><th>الخطورة</th><th>المكلّف</th><th>الموعد</th><th>الحالة</th></tr></thead><tbody>${a.map(o=>{const p=P(o.r.loc),can=canTasks(o.r);return `<tr><td><b>${esc(o.it.text)}</b>${o.it.crit?'<span class="tag crit">حرج</span>':''}<span class="tag c-${o.x.r}">${esc(lvT(o.x.r))} ${fmtV(val(o.x.r))}</span><div class="mute" style="font-size:14px">${esc(o.x.note||'')}</div></td><td>${esc(p.loc.name)}<div><button class="lnk" data-act="open-round" data-id="${o.r.id}">جولة ${esc(o.r.no)}</button></div></td><td>${chip(o.x.sev,SEV[o.x.sev]||'—')}</td><td>${esc(IX.person[o.x.asg]?.name||'غير محدد')}</td><td class="nw">${fd(o.x.due)}${late(o)?' '+chip('late','متأخرة'):''}</td><td>${can?`<label class="vh" for="ts-${o.r.id}-${o.it.id}">الحالة</label><select id="ts-${o.r.id}-${o.it.id}" data-tst="${o.r.id}" data-it="${o.it.id}" style="min-width:130px">${Object.entries(AST).map(([k,v])=>`<option value="${k}" ${(o.x.st||'open')===k?'selected':''}>${v}</option>`).join('')}</select>`:chip(o.x.st||'open',AST[o.x.st||'open'])}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">لا توجد إجراءات بهذه التصفية</p>'}`}
+
+/* ---------- settings ---------- */
+function sStruct(){return `<p class="sub">الهيكل: الدوائر ثم الأقسام ثم الأماكن. لكل مكان مسؤول يُكلَّف تلقائيًا بمخالفاته ويمكن تغييره في كل بند.</p>${D.dirs.map(d=>`<div class="card tree"><div class="row"><label class="vh" for="rn-${d.id}">اسم الدائرة</label><input id="rn-${d.id}" class="big" value="${esc(d.name)}" data-ren="dir" data-id="${d.id}"><button class="btn sm dan" data-act="del" data-k="dir" data-id="${d.id}">حذف</button></div>
+${D.depts.filter(x=>x.dir===d.id).map(dp=>`<div class="dept"><div class="row"><label class="vh" for="rn-${dp.id}">اسم القسم</label><input id="rn-${dp.id}" value="${esc(dp.name)}" data-ren="dept" data-id="${dp.id}" style="font-weight:600"><button class="btn sm dan" data-act="del" data-k="dept" data-id="${dp.id}">حذف</button></div><div class="locs">${D.locs.filter(l=>l.dept===dp.id).map(l=>`<div class="row loc"><label class="vh" for="rn-${l.id}">اسم المكان</label><input id="rn-${l.id}" value="${esc(l.name)}" data-ren="loc" data-id="${l.id}"><label class="vh" for="ow-${l.id}">المسؤول</label><select id="ow-${l.id}" data-own="${l.id}"><option value="">بدون مسؤول</option>${D.people.map(p=>`<option value="${p.id}" ${l.owner===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><button class="btn sm dan" data-act="del" data-k="loc" data-id="${l.id}">حذف</button></div>`).join('')}<button class="lnk" data-act="add" data-k="loc" data-p="${dp.id}">+ إضافة مكان</button></div></div>`).join('')}
+<button class="lnk" data-act="add" data-k="dept" data-p="${d.id}">+ إضافة قسم</button></div>`).join('')}<button class="btn pri" data-act="add" data-k="dir">+ إضافة دائرة</button>`}
+function sTpl(){const t=IX.tpl[ui.tpl]||D.tpls[0];if(!t)return '<p class="empty">لا توجد قوائم.</p><button class="btn pri" data-act="tnew">+ قائمة جديدة</button>';ui.tpl=t.id;
+return `<div class="row">${D.tpls.map(x=>`<button class="pill ${x.id===t.id?'on':''}" data-act="tsel" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<span class="sp"></span><button class="btn sm" data-act="tnew">+ قائمة جديدة</button><button class="btn sm" data-act="tcopy">نسخ القائمة</button><button class="btn sm dan" data-act="tdelt">حذف القائمة</button></div>
+<p class="sub mt">التعديل يُطبَّق على الجولات الجديدة فقط. كل جولة سابقة تحتفظ بنسختها من البنود حفاظًا على سلامة السجلات. البند الحرج وزنه أعلى، ووجود مخالفة حرجة يمنع تقييم «ممتاز».</p>
+<label class="f" for="tn">اسم القائمة<input id="tn" class="big" data-tn value="${esc(t.name)}"></label>
+${t.secs.map(s=>`<div class="card mt"><div class="row"><label class="vh" for="sn-${s.id}">اسم المحور</label><input id="sn-${s.id}" class="big" data-sn="${s.id}" value="${esc(s.name)}" style="flex:1"><button class="btn sm dan" data-act="tdel" data-k="sec" data-id="${s.id}">حذف المحور</button></div>
+${s.items.map((it,i)=>`<div class="titem"><span class="no">${i+1}</span><label class="f" for="ix-${it.id}"><span class="vh">نص البند</span><input id="ix-${it.id}" data-itx="${it.id}" value="${esc(it.text)}"></label><label class="f" for="iw-${it.id}">الوزن<input id="iw-${it.id}" type="number" min="1" max="5" data-iw="${it.id}" value="${+it.w||1}"></label><label class="chk"><input type="checkbox" data-ic="${it.id}" ${it.crit?'checked':''}> حرج</label><button class="btn sm dan" data-act="tdel" data-k="item" data-id="${it.id}">حذف</button></div>`).join('')}
+<button class="lnk" data-act="tadd" data-k="item" data-p="${s.id}">+ إضافة بند</button></div>`).join('')}<button class="btn pri mt" data-act="tadd" data-k="sec">+ إضافة محور</button>`}
+function sUsers(){const link=location.href.split('#')[0];return `<p class="sub">كل شخص يُنشئ حسابه بنفسه من صفحة الدخول (زر «إنشاء حساب») بإيميله وكلمة سر يختارها. الحساب الجديد يبدأ بدون أي صلاحية، وبعدها تحدد له هنا الدور والدوائر. المدقق يعمل ضمن دوائره فقط، والمشاهد يرى دوائره دون تعديل، و«موقوف» يمنع الدخول للبيانات.</p>
+<div class="panel" style="margin-bottom:14px"><b>رابط النظام لمشاركته مع الفريق:</b> <span dir="ltr" style="overflow-wrap:anywhere">${esc(link)}</span> <button class="btn sm" data-act="copylink">نسخ الرابط</button></div>
+<div class="scroll"><table class="tbl stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الدوائر المسموحة</th></tr></thead><tbody>${D.users.map(u=>`<tr><td><input aria-label="الاسم" data-u="name" data-id="${u.id}" value="${esc(u.name)}"></td><td dir="ltr" style="text-align:right">${esc(u.email)}${u.id===D.cur?' <span class="tag">أنت</span>':''}</td><td><select aria-label="الدور" data-u="role" data-id="${u.id}">${Object.entries(ROLE).map(([k,v])=>`<option value="${k}" ${u.role===k?'selected':''}>${v}</option>`).join('')}</select></td><td>${u.role==='admin'?'<span class="mute">كل الدوائر</span>':u.role==='disabled'?'<span class="mute">بدون صلاحيات</span>':D.dirs.length?`<div class="grid" style="gap:4px">${D.dirs.map(d=>`<label class="chk"><input type="checkbox" data-ud="${d.id}" data-id="${u.id}" ${(u.dirs||[]).includes(d.id)?'checked':''}> ${esc(d.name)}</label>`).join('')}</div>`:'<span class="mute">أضف الدوائر من تبويب الهيكل أولًا</span>'}</td></tr>`).join('')}</tbody></table></div>`}
+
+function sPeople(){return `<p class="sub">الأشخاص الذين تُكلَّف إليهم المخالفات ويُراسَلون بالبريد. لا يحتاجون حسابًا في النظام.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>الاسم</th><th>المسمى</th><th>البريد</th><th></th></tr></thead><tbody>${D.people.map(p=>`<tr><td><input aria-label="الاسم" data-pp="name" data-id="${p.id}" value="${esc(p.name)}"></td><td><input aria-label="المسمى" data-pp="title" data-id="${p.id}" value="${esc(p.title||'')}"></td><td><input aria-label="البريد" type="email" dir="ltr" data-pp="email" data-id="${p.id}" value="${esc(p.email)}"></td><td><button class="btn sm dan" data-act="pdel" data-id="${p.id}">حذف</button></td></tr>`).join('')}</tbody></table></div><button class="btn pri mt" data-act="padd">+ إضافة شخص</button>`}
+function sGen(){const th=D.org.th;return `<div class="g2" style="margin-top:0"><section class="card grid"><h2>الهوية</h2><label class="f" for="on">اسم الجهة<input id="on" data-org="name" value="${esc(D.org.name)}"></label><label class="f" for="ou">اسم الوحدة في التقارير<input id="ou" data-org="unit" value="${esc(D.org.unit||'')}"></label><div class="row"><label class="btn" for="logo-in">رفع الشعار</label><input id="logo-in" type="file" accept="image/*" data-logo class="vh">${D.org.logo?`<img src="${esc(D.org.logo)}" alt="الشعار" style="height:48px;border-radius:6px"><button class="btn sm dan" data-act="nologo">إزالة</button>`:''}</div>
+<h2 class="mt">حدود التقييم</h2><div class="g4" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label class="f" for="th0">ممتاز من<input id="th0" type="number" min="0" max="100" data-th="0" value="${th[0]}"></label><label class="f" for="th1">جيد من<input id="th1" type="number" min="0" max="100" data-th="1" value="${th[1]}"></label><label class="f" for="th2">مقبول من<input id="th2" type="number" min="0" max="100" data-th="2" value="${th[2]}"></label></div><p class="mute" style="font-size:14px">وما دون حد «مقبول» يُقيّم «ضعيف».</p>
+<h2 class="mt">أزرار التقييم وعلاماتها</h2><p class="mute" style="font-size:14px">نسبة المطابقة = مجموع (علامة البند × وزنه) ÷ مجموع الأوزان، و«لا ينطبق» لا يُحتسب. أي بند علامته أقل من 1 يصير ملاحظة تُكلَّف وتُتابَع.</p>${D.org.lv.map((l,i)=>`<div class="row" style="flex-wrap:nowrap"><label class="f" for="lt-${i}" style="flex:1">اسم الزر<input id="lt-${i}" data-lv="${i}" data-lf="t" value="${esc(l.t)}"></label><label class="f" for="lvv-${i}" style="width:6.5em">العلامة<input id="lvv-${i}" type="number" step="0.05" min="0" max="1" data-lv="${i}" data-lf="v" value="${l.v}" ${l.k==='ok'||l.k==='nc'?'disabled title="ثابتة"':''}></label></div>`).join('')}</section>
+<section class="card grid"><h2>البيانات</h2><p>البيانات محفوظة في قاعدة البيانات السحابية ومحمية بالصلاحيات، وتُحفظ تلقائيًا مع كل تعديل.</p><div class="row"><button class="btn" data-act="refresh">تحديث البيانات</button><button class="btn" data-act="export">تنزيل نسخة احتياطية</button></div>
+${!D.dirs.length&&!D.rounds.length?'<h2 class="mt">بيانات تجريبية</h2><p class="mute" style="font-size:14px">لتجربة النظام قبل إدخال بياناتكم الحقيقية: 3 دوائر و12 مكانًا وحوالي 65 جولة. يمكنك حذفها لاحقًا بزر واحد.</p><div><button class="btn pri" data-act="demo">تحميل بيانات تجريبية</button></div>':'<h2 class="mt">إفراغ البيانات</h2><p class="mute" style="font-size:14px">يحذف كل الجولات والهيكل والمكلّفين، ويُبقي قوائم التدقيق والمستخدمين. استخدمه لمسح البيانات التجريبية قبل البدء الفعلي.</p><div><button class="btn dan" data-act="wipe">حذف الجولات والهيكل</button></div>'}</section></div>`}
+function sLog(){return `<p class="sub">كل إجراء مهم يُسجَّل باسم من قام به ووقته.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>الوقت</th><th>المستخدم</th><th>الإجراء</th></tr></thead><tbody>${D.log.slice(0,150).map(l=>`<tr><td class="nw">${esc(l.at)}</td><td>${esc(l.u)}</td><td>${esc(l.t)}${l.ref&&D.rounds.some(r=>r.id===l.ref)?` <button class="lnk" data-act="open-round" data-id="${esc(l.ref)}">فتح</button>`:''}</td></tr>`).join('')||'<tr><td colspan="3" class="empty">لا يوجد</td></tr>'}</tbody></table></div>`}
+function vSettings(){if(!isAdmin()){const u=me();return `<h1>الإعدادات</h1><p class="sub">إدارة الهيكل والقوائم والمستخدمين متاحة لمدير النظام فقط.</p><div class="card"><h2>صلاحياتك</h2><p><b>${esc(u.name)}</b> · ${ROLE[u.role]}</p><p>الدوائر المتاحة لك: ${myDirs().map(id=>esc(IX.dir[id]?.name)).join('، ')||'لا شيء'}</p><ul>${u.role==='auditor'?'<li>إنشاء جولات وتعبئتها ضمن دوائرك</li><li>تكليف المخالفات ومتابعة حالتها</li><li>مشاهدة لوحات المؤشرات وطباعة التقارير</li><li>لا يمكنك تعديل جولة بعد إنهائها</li>':'<li>مشاهدة اللوحات والجولات والمهام ضمن دوائرك</li><li>طباعة التقارير</li><li>لا يمكنك إنشاء أو تعديل أي شيء</li>'}</ul></div>`}
+const tabs=[['struct','الهيكل'],['tpl','قوائم التدقيق'],['users','المستخدمون والصلاحيات'],['people','المكلّفون بالتصحيح'],['gen','عام ونسخ احتياطي'],['log','سجل التغييرات']];
+return `<h1>الإعدادات</h1><div class="tabs scroll" role="tablist">${tabs.map(([k,v])=>`<button class="pill ${ui.stab===k?'on':''}" role="tab" aria-selected="${ui.stab===k}" data-act="stab" data-v="${k}">${v}</button>`).join('')}</div>${({struct:sStruct,tpl:sTpl,users:sUsers,people:sPeople,gen:sGen,log:sLog}[ui.stab]||sStruct)()}`}
+
+/* ---------- render ---------- */
+function render(){if(!D)return;index();renderHdr();const v={dash:vDash,rounds:vRounds,round:vRound,report:vReport,tasks:vTasks,settings:vSettings}[ui.view]||vDash;app.innerHTML=v();trendRO.disconnect();const s=document.getElementById('trend');if(s)trendRO.observe(s)}
+const go=v=>{ui.view=v;render();window.scrollTo(0,0)};
+
+/* ---------- modal ---------- */
+function openModal(html){modal.innerHTML=`<div class="mbox" role="dialog" aria-modal="true">${html}</div>`;modal.hidden=false;const f=modal.querySelector('textarea,input,select');if(f)f.focus()}
+function closeModal(){modal.hidden=true;modal.innerHTML=''}
+let askFn=null;
+function ask(msg,fn,yes='نعم'){askFn=fn;openModal(`<h2>تأكيد</h2><p>${esc(msg)}</p><div class="row mt"><span class="sp"></span><button class="btn" data-act="mclose">إلغاء</button><button class="btn pri" data-act="askyes">${esc(yes)}</button></div>`)}
+modal.addEventListener('click',e=>{if(e.target===modal)closeModal()});
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!modal.hidden)closeModal()});
+
+/* ---------- email ---------- */
+function mailRound(r,who){const p=P(r.loc),s=score(r),g=grade2(s),items=[];r.secs.forEach(sec=>sec.items.forEach(it=>{const x=r.res[it.id];if(x&&isF(x.r)&&(!who||x.asg===who))items.push({sec,it,x})}));
+const ppl=[...new Set(items.map(i=>i.x.asg).filter(Boolean))].map(id=>IX.person[id]).filter(Boolean);
+const subj=`ملاحظات جولة التدقيق - ${p.loc.name} - ${fd(r.date)}`;
+const b=[ppl.length?`السادة ${ppl.map(x=>x.name).join(' و')} المحترمين،`:'السادة المعنيين المحترمين،','تحية طيبة وبعد،','',`نفيدكم بنتائج جولة التدقيق رقم ${r.no} التي نُفّذت بتاريخ ${fd(r.date)} على ${p.loc.name} (${p.dept.name} / ${p.dir.name})، وقد بلغت نسبة المطابقة ${pTxt(s.pct)} بتقييم «${g.t}».`,''];
+b.push(items.length?`رُصدت ${items.length===1?'ملاحظة واحدة':items.length===2?'ملاحظتان':items.length+(items.length<11?' ملاحظات':' ملاحظة')}${who?' ضمن مسؤوليتكم':''}، نأمل اتخاذ الإجراء التصحيحي ضمن الموعد المحدد:`:'لم تُرصد أي ملاحظات مخالفة، شاكرين التزامكم.','');
+items.forEach((o,i)=>{b.push(`${i+1}) ${o.it.text}${o.it.crit?' [بند حرج]':''}`,`   المحور: ${o.sec.name}`,`   التقييم: ${lvT(o.x.r)} (${fmtV(val(o.x.r))})`);if(o.x.note)b.push(`   الملاحظة: ${o.x.note}`);b.push(`   الخطورة: ${SEV[o.x.sev]||'—'} | المسؤول: ${IX.person[o.x.asg]?.name||'غير محدد'} | موعد التصحيح: ${fd(o.x.due)}`);if(o.x.ph&&o.x.ph.length)b.push(`   الصور: ${o.x.ph.length} مرفقة في تقرير الجولة`);b.push('')});
+if(items.length)b.push('يرجى إفادتنا بما تم اتخاذه مع إرفاق ما يثبت التصحيح.','');
+b.push('مع الاحترام،',me().name,`${D.org.unit||''} - ${D.org.name}`);return{subj,body:b.join('\n'),to:ppl}}
+function mailPerson(pid){const p=IX.person[pid];const a=actions(visRounds()).filter(o=>o.x.asg===pid&&o.x.st!=='closed').sort((x,y)=>(x.x.due||'')<(y.x.due||'')?-1:1);
+const b=[`السيد/ة ${p.name} المحترم/ة،`,'تحية طيبة وبعد،','',`نذكّركم بالإجراءات التصحيحية التالية المكلّفين بها والتي لم تُغلق بعد (${a.length}):`,''];
+a.forEach((o,i)=>{const l=P(o.r.loc);b.push(`${i+1}) ${o.it.text} - ${l.loc.name}`);if(o.x.note)b.push(`   الملاحظة: ${o.x.note}`);b.push(`   جولة ${o.r.no} بتاريخ ${fd(o.r.date)} | الموعد: ${fd(o.x.due)}${late(o)?' (متأخر)':''} | الحالة: ${AST[o.x.st||'open']}`,'')});
+b.push('نأمل إنجازها وإفادتنا بما تم.','','مع الاحترام،',me().name,`${D.org.unit||''} - ${D.org.name}`);return{subj:`تذكير بإجراءات تصحيحية مفتوحة (${a.length})`,body:b.join('\n'),to:[p]}}
+let mailCtx=null;
+function showMail(m,extra){const to=m.to.map(p=>p.email).filter(Boolean);const href=`mailto:${to.join(',')}?subject=${encodeURIComponent(m.subj)}&body=${encodeURIComponent(m.body.length>1800?m.body.slice(0,1800)+'\n…':m.body)}`;
+openModal(`<div class="row"><h2 style="margin:0">نص البريد الجاهز</h2><span class="sp"></span><button class="btn sm" data-act="mclose">إغلاق</button></div>${extra||''}
+<div class="grid mt"><div><span class="mute" style="font-size:14px">إلى</span><div dir="ltr" style="text-align:right;font-weight:500">${to.length?to.map(esc).join(', '):'<span class="mute">لا يوجد مكلّف محدد</span>'}</div></div>
+<label class="f" for="m-subj">الموضوع<input id="m-subj" value="${esc(m.subj)}"></label><label class="f" for="m-body">النص (يمكنك تعديله قبل النسخ)<textarea id="m-body" class="mail">${esc(m.body)}</textarea></label>
+<div class="row"><button class="btn pri" data-act="copymail">نسخ الموضوع والنص</button><a class="btn" href="${esc(href)}">فتح في برنامج البريد</a></div>
+<p class="mute" style="font-size:14px">الصور لا تُرفق تلقائيًا بالبريد. أرفق تقرير الجولة بصيغة PDF من زر «التقرير والطباعة».${m.body.length>1800?' النص طويل، لذا زر فتح البريد يضع جزءًا منه فقط؛ استخدم النسخ.':''}</p></div>`)}
+function openRoundMail(who){const r=curR();mailCtx=r.id;const ids=[...new Set(Object.values(r.res).filter(x=>isF(x.r)&&x.asg).map(x=>x.asg))];
+const sel=ids.length>1?`<label class="f mt" for="m-who">لمن؟<select id="m-who" data-mwho><option value="">كل المكلّفين (${ids.length})</option>${ids.map(id=>`<option value="${id}" ${who===id?'selected':''}>${esc(IX.person[id]?.name||'')} فقط</option>`).join('')}</select></label>`:'';showMail(mailRound(r,who),sel)}
+
+/* ---------- photos ---------- */
+function stampPhoto(file,label){return new Promise((res,rej)=>{const url=URL.createObjectURL(file),im=new Image();im.onload=()=>{const k=Math.min(1,1280/Math.max(im.width,im.height)),w=Math.round(im.width*k),h=Math.round(im.height*k),c=document.createElement('canvas');c.width=w;c.height=h;const g=c.getContext('2d');g.drawImage(im,0,0,w,h);const fs=Math.max(14,Math.round(w/42));g.font=`600 ${fs}px "IBM Plex Sans Arabic",Tahoma,sans-serif`;g.direction='rtl';g.textAlign='right';const txt=`${label}  ${nowStamp()}`,tw=g.measureText(txt).width;g.fillStyle='rgba(0,0,0,.55)';g.fillRect(w-tw-fs*1.4,h-fs*2.1,tw+fs*1.4,fs*2.1);g.fillStyle='#fff';g.fillText(txt,w-fs*.7,h-fs*.65);URL.revokeObjectURL(url);res(c.toDataURL('image/jpeg',.72))};im.onerror=()=>{URL.revokeObjectURL(url);rej(new Error('img'))};im.src=url})}
+
+/* ---------- actions ---------- */
+const A={
+go:d=>go(d.v),
+mclose:closeModal,
+askyes:()=>{const f=askFn;askFn=null;closeModal();if(f)f()},
+crumb:d=>{const s=ui.sc;if(d.l==='all')ui.sc={dir:'',dept:'',loc:''};else if(d.l==='dir')ui.sc={dir:s.dir,dept:'',loc:''};else ui.sc={dir:s.dir,dept:s.dept,loc:''};render()},
+drill:d=>{if(d.lvl==='dir')ui.sc={dir:d.id,dept:'',loc:''};else if(d.lvl==='dept')ui.sc={dir:IX.dept[d.id].dir,dept:d.id,loc:''};else{const p=P(d.id);ui.sc={dir:p.dir.id,dept:p.dept.id,loc:d.id}}render();window.scrollTo(0,0)},
+'open-round':d=>{ui.rid=d.id;ui.filt='all';ui.open={};ui.naOpen={};ui.secClosed={};go('round')},
+'back-round':()=>go('round'),
+filt:d=>{ui.filt=d.v;render()},
+sectog:d=>{ui.secClosed[d.sec]=!ui.secClosed[d.sec];render()},
+secall:d=>{const r=curR();ui.secClosed={};if(d.v==='close')r.secs.forEach(x=>ui.secClosed[x.id]=true);render()},
+toggle:d=>{ui.open[d.it]=1;render()},
+print:()=>{if(framed)toast('إذا لم تظهر نافذة الطباعة، افتح الصفحة مباشرة في المتصفح ثم اطبع.',5000);try{window.print()}catch(e){}},
+report:()=>go('report'),
+mark:d=>{const r=curR();if(!r||!canEditRound(r))return;const it=findItem(r,d.it);const x=r.res[d.it]||{};if(x.r===d.v)x.r='';else{x.r=d.v;if(isF(d.v)){x.sev=x.sev||(d.v!=='nc'?'low':it.crit?'high':'med');x.asg=x.asg||IX.loc[r.loc]?.owner||'';x.due=x.due||addDays(r.date,14);x.st=x.st||'open'}}r.res[d.it]=x;save();render();if(x.r==='na')toast('نُقل البند إلى «بنود لا تنطبق» أسفل المحور')},
+photo:d=>{const r=curR(),x=r.res[d.it],i=+d.i,can=canEditRound(r)||(canTasks(r)&&r.status!=='draft');openModal(`<img class="big-img" src="${esc(phSrc(x.ph[i]))}" alt="صورة الملاحظة"><div class="row mt"><span class="mute">${esc(findItem(r,d.it)?.text||'')}</span><span class="sp"></span>${can?`<button class="btn dan" data-act="phdel" data-it="${d.it}" data-i="${i}">حذف الصورة</button>`:''}<button class="btn" data-act="mclose">إغلاق</button></div>`)},
+phdel:d=>{const r=curR(),x=r.res[d.it];const[gone]=x.ph.splice(+d.i,1);if(gone&&gone.startsWith('sb:'))sb.storage.from('photos').remove([gone.slice(3)]).catch(()=>{});log('حذف صورة من بند',r.id);save();closeModal();render()},
+additem:d=>{const r=curR();openModal(`<h2>إضافة بند لهذه الجولة</h2><div class="grid"><label class="f" for="ai-sec">المحور<select id="ai-sec">${r.secs.map(s=>`<option value="${s.id}" ${s.id===d.sec?'selected':''}>${esc(s.name)}</option>`).join('')}</select></label><label class="f" for="ai-text">نص البند<textarea id="ai-text" placeholder="مثال: لافتات منع التدخين معلقة"></textarea></label><label class="chk"><input type="checkbox" id="ai-crit"> بند حرج</label>${isAdmin()?'<label class="chk" style="white-space:normal"><input type="checkbox" id="ai-tpl"> أضفه أيضًا للقائمة الأصلية للجولات القادمة</label>':''}</div><div class="row mt"><span class="sp"></span><button class="btn" data-act="mclose">إلغاء</button><button class="btn pri" data-act="additem-ok">إضافة</button></div>`)},
+'additem-ok':()=>{const r=curR(),text=document.getElementById('ai-text').value.trim();if(!text){toast('اكتب نص البند');return}const sid=document.getElementById('ai-sec').value,crit=document.getElementById('ai-crit').checked,toT=document.getElementById('ai-tpl')?.checked;const it={id:uid(),text,w:crit?2:1,crit,custom:true};const sec=r.secs.find(s=>s.id===sid);sec.items.push(it);
+if(toT){const t=IX.tpl[r.tpl];const ts=t&&t.secs.find(s=>s.name===sec.name);if(ts){ts.items.push({id:it.id,text,w:it.w,crit})}}log(`إضافة بند «${text}» للجولة`,r.id);save();closeModal();render()},
+finish:()=>{const r=curR(),s=score(r);const f=()=>{r.status='done';r.finished=nowStamp();log('إنهاء الجولة',r.id);save();render();toast('أُنهيت الجولة وصارت المخالفات مهامًا للمتابعة')};if(s.pend)ask(`يوجد ${s.pend} بند غير مقيّم. هل تريد إنهاء الجولة؟ لن يمكن تعديلها بعد ذلك إلا بإعادة فتحها من مدير النظام.`,f,'إنهاء');else ask('إنهاء الجولة؟ لن يمكن تعديلها بعد ذلك إلا بإعادة فتحها من مدير النظام.',f,'إنهاء')},
+approve:()=>{const r=curR();r.status='approved';log('اعتماد الجولة وقفلها',r.id);save();render()},
+reopen:()=>{const r=curR();ask('إعادة فتح الجولة للتعديل؟ سيُسجّل ذلك في سجل التغييرات.',()=>{r.status='draft';log('إعادة فتح الجولة',r.id);save();render()},'إعادة فتح')},
+delround:()=>{const r=curR();ask(`حذف الجولة ${r.no} نهائيًا مع ملاحظاتها وصورها؟ لا يمكن التراجع.`,()=>{D.rounds=D.rounds.filter(x=>x.id!==r.id);log(`حذف الجولة ${r.no} (${P(r.loc).loc.name})`);save();go('rounds')},'حذف')},
+email:()=>openRoundMail(''),
+remind:d=>{mailCtx=null;showMail(mailPerson(d.id))},
+copymail:()=>{const t=document.getElementById('m-subj').value+'\n\n'+document.getElementById('m-body').value;const fb=()=>{const ta=document.getElementById('m-body');ta.focus();ta.select();try{document.execCommand('copy');toast('نُسخ النص')}catch(e){toast('حدّد النص وانسخه يدويًا')}};try{navigator.clipboard.writeText(t).then(()=>toast('نُسخ الموضوع والنص، الصقه في بريدك'),fb)}catch(e){fb()}},
+newround:()=>{const dirs=D.dirs.filter(d=>canAudit(d.id));const def=ui.sc.loc||'';openModal(`<h2>جولة جديدة</h2><div class="grid"><label class="f" for="nr-loc">المكان<select id="nr-loc">${dirs.map(d=>D.depts.filter(x=>x.dir===d.id).map(dp=>`<optgroup label="${esc(d.name)} · ${esc(dp.name)}">${D.locs.filter(l=>l.dept===dp.id).map(l=>`<option value="${l.id}" ${l.id===def?'selected':''}>${esc(l.name)}</option>`).join('')}</optgroup>`).join('')).join('')}</select></label><label class="f" for="nr-tpl">قائمة التدقيق<select id="nr-tpl">${D.tpls.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</select></label><label class="f" for="nr-date">التاريخ<input id="nr-date" type="date" value="${today()}"></label></div><div class="row mt"><span class="sp"></span><button class="btn" data-act="mclose">إلغاء</button><button class="btn pri" data-act="newround-ok">ابدأ الجولة</button></div>`)},
+'newround-ok':()=>{const loc=document.getElementById('nr-loc').value,t=IX.tpl[document.getElementById('nr-tpl').value],date=document.getElementById('nr-date').value||today();if(!loc||!t){toast('اختر المكان والقائمة');return}const y=date.slice(0,4),cnt=D.rounds.filter(r=>r.no.startsWith(y)).length;const r={id:uid(),no:`${y}-${String(cnt+1).padStart(3,'0')}`,loc,tpl:t.id,tplName:t.name,date,aud:D.cur,status:'draft',secs:copy(t.secs),res:{}};while(D.rounds.some(x=>x.no===r.no))r.no=y+'-'+String(+r.no.slice(5)+1).padStart(3,'0');D.rounds.push(r);log(`بدء جولة جديدة على ${P(loc).loc.name}`,r.id);save();closeModal();ui.rid=r.id;ui.filt='all';ui.open={};go('round')},
+stab:d=>{ui.stab=d.v;render()},
+add:d=>{if(d.k==='dir')D.dirs.push({id:uid(),name:'دائرة جديدة'});else if(d.k==='dept')D.depts.push({id:uid(),dir:d.p,name:'قسم جديد'});else D.locs.push({id:uid(),dept:d.p,name:'مكان جديد',owner:''});log('تعديل الهيكل: إضافة');save();render()},
+del:d=>{const k=d.k,id=d.id;if(k==='dir'&&D.depts.some(x=>x.dir===id))return toast('احذف أقسام الدائرة أولًا');if(k==='dept'&&D.locs.some(x=>x.dept===id))return toast('احذف أماكن القسم أولًا');if(k==='loc'&&D.rounds.some(r=>r.loc===id))return toast('لا يمكن حذف مكان له جولات مسجلة');const name=(IX[k][id]||{}).name;ask(`حذف «${name}»؟`,()=>{const key={dir:'dirs',dept:'depts',loc:'locs'}[k];D[key]=D[key].filter(x=>x.id!==id);log(`حذف «${name}» من الهيكل`);save();render()},'حذف')},
+tsel:d=>{ui.tpl=d.id;render()},
+tnew:()=>{const t={id:uid(),name:'قائمة جديدة',secs:[{id:uid(),name:'المحور الأول',items:[{id:uid(),text:'بند جديد',w:1,crit:false}]}]};D.tpls.push(t);ui.tpl=t.id;log('إنشاء قائمة تدقيق جديدة');save();render()},
+tcopy:()=>{const s=IX.tpl[ui.tpl];if(!s)return;const t=copy(s);t.id=uid();t.name=s.name+' (نسخة)';t.secs.forEach(x=>{x.id=uid();x.items.forEach(i=>i.id=uid())});D.tpls.push(t);ui.tpl=t.id;log(`نسخ القائمة «${s.name}»`);save();render()},
+tdelt:()=>{const t=IX.tpl[ui.tpl];if(!t)return;if(D.tpls.length<2)return toast('يجب أن تبقى قائمة واحدة على الأقل');ask(`حذف القائمة «${t.name}»؟ الجولات السابقة لن تتأثر.`,()=>{D.tpls=D.tpls.filter(x=>x.id!==t.id);ui.tpl=null;log(`حذف القائمة «${t.name}»`);save();render()},'حذف')},
+tadd:d=>{const t=IX.tpl[ui.tpl];if(d.k==='sec')t.secs.push({id:uid(),name:'محور جديد',items:[]});else t.secs.find(s=>s.id===d.p).items.push({id:uid(),text:'بند جديد',w:1,crit:false});save();render()},
+tdel:d=>{const t=IX.tpl[ui.tpl];if(d.k==='sec')ask('حذف المحور وكل بنوده من القائمة؟',()=>{t.secs=t.secs.filter(s=>s.id!==d.id);log(`تعديل القائمة «${t.name}»: حذف محور`);save();render()},'حذف');else{t.secs.forEach(s=>s.items=s.items.filter(i=>i.id!==d.id));log(`تعديل القائمة «${t.name}»: حذف بند`);save();render()}},
+
+padd:()=>{D.people.push({id:uid(),name:'شخص جديد',title:'',email:''});save();render()},
+pdel:d=>{const p=IX.person[d.id];ask(`حذف «${p.name}» من قائمة المكلّفين؟ المخالفات المكلّف بها ستظهر «غير محدد».`,()=>{D.people=D.people.filter(x=>x.id!==d.id);log(`حذف المكلّف «${p.name}»`);save();render()},'حذف')},
+nologo:()=>{D.org.logo='';save();render()},
+export:()=>{try{const blob=new Blob([JSON.stringify(D)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`audit-backup-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);log('تنزيل نسخة احتياطية');save();if(framed)toast('إذا لم يبدأ التنزيل، افتح الصفحة مباشرة في المتصفح.',5000)}catch(e){toast('تعذّر التنزيل هنا')}},
+demo:()=>ask('تحميل بيانات تجريبية للتجربة؟ يمكنك حذفها لاحقًا من نفس المكان.',()=>{const S=seed(),M={};const map=id=>M[id]||(M[id]=uid());
+S.dirs.forEach(d=>d.id=map(d.id));S.depts.forEach(d=>d.dir=map(d.dir));S.people.forEach(p=>p.id=map(p.id));S.locs.forEach(l=>l.owner=l.owner?map(l.owner):'');
+const tmap={};S.tpls.forEach(t=>{const ex=D.tpls.find(x=>x.name===t.name);if(ex){tmap[t.id]=ex}else{const n=copy(t);n.id=uid();D.tpls.push(n);tmap[t.id]=n}});
+S.rounds.forEach(r=>{const t=tmap[r.tpl];r.id=uid();r.aud=D.cur;r.no='';if(t){r.tpl=t.id;r.tplName=t.name}});
+S.rounds.forEach(r=>{Object.values(r.res).forEach(x=>{if(x.asg)x.asg=map(x.asg)})});
+D.dirs.push(...S.dirs);D.depts.push(...S.depts);D.people.push(...S.people);D.locs.push(...S.locs);D.rounds.push(...S.rounds);
+log('تحميل بيانات تجريبية');save();render();toast('جارٍ رفع البيانات التجريبية، قد يستغرق ذلك دقيقة…',8000);setTimeout(()=>syncQ.then(()=>{if(syncState===0)toast('اكتمل رفع البيانات التجريبية')}),700)},'تحميل'),
+wipe:()=>ask('حذف كل الجولات والهيكل والمكلّفين نهائيًا؟ تبقى قوائم التدقيق والمستخدمون. لا يمكن التراجع إلا من نسخة احتياطية.',()=>{const n=D.rounds.length;D.rounds=[];D.locs=[];D.depts=[];D.dirs=[];D.people=[];ui.sc={dir:'',dept:'',loc:''};log(`إفراغ البيانات: حذف ${n} جولة والهيكل`);save();go('settings');toast('جارٍ الحذف…',6000)},'حذف الكل'),
+refresh:()=>refresh(false),
+copylink:()=>{const t=location.href.split('#')[0];try{navigator.clipboard.writeText(t).then(()=>toast('نُسخ الرابط'),()=>toast(t))}catch(e){toast(t)}},
+logout:()=>ask('تسجيل الخروج من النظام؟',async()=>{await syncQ;await sb.auth.signOut();D=null;authMode='login';renderLogin()},'خروج')};
+
+
+/* ---------- events ---------- */
+document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b.dataset,b)}});
+document.addEventListener('toggle',e=>{const g=e.target;if(g.classList&&g.classList.contains('nagrp'))ui.naOpen[g.dataset.sec]=g.open},true);
+document.addEventListener('input',e=>{const t=e.target;if(t.dataset.fld==='note'){const r=curR();if(!r||!canEditRound(r))return;(r.res[t.dataset.it]=r.res[t.dataset.it]||{}).note=t.value;save()}});
+document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
+if(d.sc){const v=t.value;if(d.sc==='dir')ui.sc={dir:v,dept:'',loc:''};else if(d.sc==='dept')ui.sc={dir:ui.sc.dir,dept:v,loc:''};else ui.sc.loc=v;render();return}
+if('rf' in d){ui.rf=t.value;render();return}
+if(d.tf){ui.tf[d.tf]=t.value;render();return}
+if('mwho' in d){if(D.rounds.some(x=>x.id===mailCtx))openRoundMail(t.value);return}
+if(d.fld&&d.fld!=='note'){const r=curR();if(!r)return;const okEdit=canEditRound(r)||(d.fld==='st'&&canTasks(r));if(!okEdit)return;const x=r.res[d.it]=r.res[d.it]||{};x[d.fld]=t.value;if(d.fld==='st'){x.closed=t.value==='closed'?today():'';if(r.status!=='draft')log(`تحديث حالة إجراء «${findItem(r,d.it)?.text}» إلى ${AST[t.value]}`,r.id)}save();return}
+if(d.tst){const r=D.rounds.find(x=>x.id===d.tst);if(!r||!canTasks(r))return;const x=r.res[d.it];x.st=t.value;x.closed=t.value==='closed'?today():'';log(`تحديث حالة إجراء «${findItem(r,d.it)?.text}» إلى ${AST[t.value]}`,r.id);save();render();toast('حُدّثت الحالة');return}
+if(d.photo){const r=curR();if(!r)return;const x=r.res[d.photo]=r.res[d.photo]||{};x.ph=x.ph||[];const files=[...t.files];if(!files.length)return;toast('جارٍ تجهيز الصور…');for(const f of files){try{const du=await stampPhoto(f,P(r.loc).loc.name);x.ph.push(await uploadPhoto(du,r))}catch(err){toast('تعذّر رفع إحدى الصور: '+errMsg(err))}}log(`إضافة ${files.length} صورة`,r.id);save();render();return}
+if(!isAdmin())return;
+if(d.ren){const o=IX[d.ren][d.id];if(o&&t.value.trim()){o.name=t.value.trim();log(`إعادة تسمية إلى «${o.name}»`);save();renderHdr()}return}
+if(d.own){IX.loc[d.own].owner=t.value;save();return}
+if('tn' in d){IX.tpl[ui.tpl].name=t.value;save();return}
+if(d.sn){IX.tpl[ui.tpl].secs.find(s=>s.id===d.sn).name=t.value;save();return}
+if(d.itx||d.iw||d.ic){const id=d.itx||d.iw||d.ic;for(const s of IX.tpl[ui.tpl].secs)for(const it of s.items)if(it.id===id){if(d.itx)it.text=t.value;if(d.iw)it.w=Math.max(1,Math.min(5,+t.value||1));if(d.ic)it.crit=t.checked}save();return}
+if(d.u){const u=IX.user[d.id];if(d.u==='role'&&u.role==='admin'&&t.value!=='admin'&&D.users.filter(x=>x.role==='admin').length<2){toast('يجب أن يبقى مدير نظام واحد على الأقل');render();return}if(d.u==='name'&&!t.value.trim())return;u[d.u]=d.u==='name'?t.value.trim():t.value;if(d.u==='role')log(`تغيير دور «${u.name}» إلى ${ROLE[t.value]}`);save();render();return}
+if(d.ud){const u=IX.user[d.id];u.dirs=u.dirs||[];if(t.checked)u.dirs.push(d.ud);else u.dirs=u.dirs.filter(x=>x!==d.ud);log(`تعديل دوائر «${u.name}»: ${u.dirs.map(x=>IX.dir[x]?.name).join('، ')||'لا شيء'}`);save();return}
+if(d.pp){IX.person[d.id][d.pp]=t.value;save();return}
+if(d.org){D.org[d.org]=t.value;save();renderHdr();return}
+if(d.th){D.org.th[+d.th]=Math.max(0,Math.min(100,+t.value||0));save();return}
+if(d.lv){const l=D.org.lv[+d.lv];if(d.lf==='t'){if(t.value.trim())l.t=t.value.trim()}else if(l.k!=='ok'&&l.k!=='nc'){const v=Math.round(Math.max(.05,Math.min(.95,+t.value||0))*100)/100;l.v=v;t.value=v}log(`تعديل زر التقييم «${l.t}» (${fmtV(l.v)})`);save();return}
+if('logo' in d&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,240/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);D.org.logo=c.toDataURL('image/png');save();render()};im.src=fr.result};fr.readAsDataURL(t.files[0]);return}
+});
+
+/* ---------- auth ---------- */
+const brandOnly=()=>{hdr.innerHTML=`<div class="brand">${D?logo():'<svg class="lg" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="rgba(255,255,255,.16)"/><rect x="10" y="8" width="16" height="21" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="14" y="6" width="8" height="4" rx="1.5" fill="#fff"/><path d="m13.5 19 3 3 6-6" fill="none" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<span>نظام جولات التدقيق</span></div>`};
+function renderLogin(msg){brandOnly();const m=authMode;
+const title={login:'تسجيل الدخول',signup:'إنشاء حساب جديد',forgot:'استعادة كلمة السر',setpass:'تعيين كلمة سر جديدة'}[m];
+app.innerHTML=`<div class="login card"><h1>${title}</h1>${msg?`<p class="panel" role="status">${esc(msg)}</p>`:''}<form id="authf" class="grid" novalidate>
+${m==='signup'?'<label class="f" for="au-name">الاسم الكامل<input id="au-name" autocomplete="name" required></label>':''}
+${m!=='setpass'?'<label class="f" for="au-email">البريد الإلكتروني<input id="au-email" type="email" dir="ltr" autocomplete="email" required></label>':''}
+${m!=='forgot'?`<label class="f" for="au-pass">${m==='setpass'?'كلمة السر الجديدة':'كلمة السر'}<input id="au-pass" type="password" dir="ltr" autocomplete="${m==='login'?'current-password':'new-password'}" minlength="8" required></label>`:''}
+<button class="btn pri" type="submit">${{login:'دخول',signup:'إنشاء الحساب',forgot:'إرسال رابط الاستعادة',setpass:'حفظ كلمة السر'}[m]}</button></form>
+<div class="row mt" style="justify-content:space-between">${m==='login'?'<button class="lnk" data-act="amode" data-v="signup">إنشاء حساب جديد</button><button class="lnk" data-act="amode" data-v="forgot">نسيت كلمة السر؟</button>':m==='setpass'?'':'<button class="lnk" data-act="amode" data-v="login">رجوع لتسجيل الدخول</button>'}</div>
+${m==='signup'?'<p class="mute" style="font-size:14px">بعد إنشاء الحساب يحدد لك مدير النظام صلاحياتك والدوائر المسموحة.</p>':''}</div>`;
+const f=document.getElementById('authf');f.addEventListener('submit',e=>{e.preventDefault();doAuth()});const first=f.querySelector('input');if(first)first.focus()}
+A.amode=d=>{authMode=d.v;renderLogin()};
+async function doAuth(){const v=id=>{const el=document.getElementById(id);return el?el.value.trim():''};const email=v('au-email'),pass=document.getElementById('au-pass')?.value||'',name=v('au-name');const btn=document.querySelector('#authf button[type=submit]');btn.disabled=true;
+try{if(authMode==='login'){const{error}=await sb.auth.signInWithPassword({email,password:pass});if(error)throw error}
+else if(authMode==='signup'){if(!name)throw new Error('اكتب الاسم الكامل');if(pass.length<8)throw new Error('كلمة السر قصيرة، استخدم 8 أحرف على الأقل');const{data,error}=await sb.auth.signUp({email,password:pass,options:{data:{name},emailRedirectTo:location.href.split('#')[0]}});if(error)throw error;if(!data.session){authMode='login';renderLogin('تم إنشاء الحساب. افتح بريدك واضغط رابط التأكيد، ثم سجّل الدخول.');return}}
+else if(authMode==='forgot'){const{error}=await sb.auth.resetPasswordForEmail(email,{redirectTo:location.href.split('#')[0]});if(error)throw error;authMode='login';renderLogin('إذا كان البريد مسجّلًا، ستصلك رسالة فيها رابط لتعيين كلمة سر جديدة.');return}
+else if(authMode==='setpass'){if(pass.length<8)throw new Error('كلمة السر قصيرة، استخدم 8 أحرف على الأقل');const{error}=await sb.auth.updateUser({password:pass});if(error)throw error;authMode='login';toast('تم حفظ كلمة السر الجديدة');const{data}=await sb.auth.getSession();SESSION=data.session;if(SESSION)return enter()}
+}catch(e){toast(errMsg(e),5000)}finally{if(btn)btn.disabled=false}}
+function renderPending(){brandOnly();const u=me();hdr.insertAdjacentHTML('beforeend','<div class="who" style="margin-inline-start:auto"><button class="btn sm wbtn" data-act="logout">خروج</button></div>');
+app.innerHTML=`<div class="login card"><h1>مرحبًا${u.name?' '+esc(u.name):''}</h1><p>${u.role==='disabled'?'حسابك موقوف حاليًا. تواصل مع مدير النظام.':'تم إنشاء حسابك بنجاح. بانتظار أن يحدد لك مدير النظام الدور والدوائر المسموحة.'}</p><p class="mute" style="font-size:14px">${esc(SESSION.user.email||'')}</p><button class="btn pri" data-act="recheck">تحقّق مرة أخرى</button></div>`}
+A.recheck=()=>enter();
+async function enter(){brandOnly();app.innerHTML='<p class="empty">جارٍ تحميل البيانات…</p>';
+try{await loadAll()}catch(e){app.innerHTML=`<div class="login card"><p>تعذّر تحميل البيانات: ${esc(errMsg(e))}</p><button class="btn pri" data-act="recheck">إعادة المحاولة</button></div>`;return}
+index();const u=me();if(u.role==='disabled'||(!isAdmin()&&!(u.dirs||[]).length)){renderPending();return}
+if(isAdmin()&&!D.tpls.length){D.tpls=[mkTpl(uid(),'السلامة والصحة المهنية',T1),mkTpl(uid(),'المستودعات والتخزين',T2)];log('إضافة قوائم التدقيق الافتراضية');save()}
+setSync(0);render()}
+(async()=>{if(!sb){app.innerHTML='<p class="empty">تعذّر تحميل مكتبة الاتصال. تحقّق من الإنترنت ثم حدّث الصفحة.</p>';return}
+sb.auth.onAuthStateChange((ev,s)=>{if(ev==='PASSWORD_RECOVERY'){SESSION=s;authMode='setpass';renderLogin('اكتب كلمة السر الجديدة.');return}if(ev==='SIGNED_IN'&&s&&!D&&authMode!=='setpass'){SESSION=s;setTimeout(enter,0)}if(ev==='SIGNED_OUT'){SESSION=null;D=null;if(authMode!=='setpass')renderLogin()}});
+const{data}=await sb.auth.getSession();SESSION=data.session;if(authMode==='setpass')return;if(SESSION)enter();else renderLogin()})();
+}
+</script>
+</body>
+</html>
