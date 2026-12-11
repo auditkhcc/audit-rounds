@@ -32,6 +32,11 @@ img{max-width:100%}
 .top{background:var(--brand);color:#fff;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
 .brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
 .brand .lg{width:36px;height:36px;border-radius:9px;object-fit:cover;flex:none}
+.brand img.lg{background:#fff;padding:3px;object-fit:contain}
+.rlg{height:60px;max-width:300px;object-fit:contain;flex:none}
+.ponly{display:none}
+.phead{align-items:center;gap:14px;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:16px}
+.phead .org{font-weight:700;font-size:18px}
 .nav{display:flex;gap:4px;margin-inline-start:auto}
 .nav button{background:none;border:0;color:#cfe8e8;padding:8px 14px;border-radius:9px;cursor:pointer;min-height:42px;font-weight:500;display:flex;align-items:center;gap:7px}
 .nav button svg{width:19px;height:19px}
@@ -236,6 +241,7 @@ label.f>*{color:var(--ink)}
 :root{color-scheme:light}
 body{background:#fff;color:#000}
 .top,.nav,.noprint,.toast,.modal{display:none!important}
+.ponly{display:flex!important}
 main{padding:0;max-width:none}
 .report{border:0;padding:0}
 .card,.panel,.kpi{break-inside:avoid}
@@ -288,7 +294,7 @@ tpls:{t:'templates',to:x=>({id:x.id,name:x.name,secs:x.secs}),from:r=>({id:r.id,
 rounds:{t:'rounds',to:x=>({id:x.id,loc_id:x.loc,tpl_id:nz(x.tpl),tpl_name:x.tplName||'',date:x.date,aud:nz(x.aud),status:x.status,secs:x.secs,res:x.res,finished:x.finished||null}),from:r=>({id:r.id,no:r.no||'',loc:r.loc_id,tpl:r.tpl_id||'',tplName:r.tpl_name||'',date:r.date,aud:r.aud||'',status:r.status,secs:r.secs||[],res:r.res||{},finished:r.finished||''})},
 users:{t:'profiles',upd:1,to:x=>({id:x.id,name:x.name,role:x.role,dirs:x.dirs||[]}),from:r=>({id:r.id,name:r.name,email:r.email,role:r.role,dirs:r.dirs||[]})}};
 const ORDER=['dirs','depts','people','locs','tpls','rounds','users'];
-const orgRow=()=>({name:D.org.name,unit:D.org.unit||'',logo:D.org.logo||'',th:D.org.th,lv:D.org.lv});
+const orgRow=()=>({name:D.org.name,unit:D.org.unit||'',logo:D.org.logo||'',rname:D.org.rname||'',rlogo:D.org.rlogo||'',th:D.org.th,lv:D.org.lv});
 const fmtTs=v=>{const d=new Date(v);return ymd(d)+' '+pad(d.getHours())+':'+pad(d.getMinutes())};
 function errMsg(e){const m=String((e&&(e.message||e.error_description||e.msg))||e||'');
 if(/row-level security|permission denied|not allowed/i.test(m))return 'ليس لديك صلاحية لهذا الإجراء';
@@ -305,7 +311,7 @@ function snapAll(){SNAP={};for(const k of ORDER){SNAP[k]={};for(const x of D[k])
 async function loadAll(){const q=t=>sb.from(t).select('*').order('created_at');
 const rs=await Promise.all([sb.from('org_settings').select('*').eq('id',1).maybeSingle(),q('directorates'),q('departments'),q('people'),q('locations'),q('templates'),sb.from('rounds').select('*').order('date').order('created_at'),q('profiles'),sb.from('audit_log').select('*').order('at',{ascending:false}).limit(400)]);
 const bad=rs.find(x=>x.error);if(bad)throw bad.error;const[o,dr,dp,pp,lc,tp,rd,us,lg]=rs.map(x=>x.data);const og=o||{};
-D={v:2,cur:SESSION.user.id,org:{name:og.name||'المؤسسة',unit:og.unit||'',logo:og.logo||'',th:og.th||[90,75,60],lv:og.lv||copy(DEF_LV)},dirs:dr.map(TB.dirs.from),depts:dp.map(TB.depts.from),people:pp.map(TB.people.from),locs:lc.map(TB.locs.from),tpls:tp.map(TB.tpls.from),rounds:rd.map(TB.rounds.from),users:us.map(TB.users.from),log:lg.map(l=>({id:l.id,at:fmtTs(l.at),u:l.user_name||'',t:l.t,ref:l.ref||''}))};
+D={v:2,cur:SESSION.user.id,org:{name:og.name||'المؤسسة',unit:og.unit||'',logo:og.logo||'',rname:og.rname||'',rlogo:og.rlogo||'',th:og.th||[90,75,60],lv:og.lv||copy(DEF_LV)},dirs:dr.map(TB.dirs.from),depts:dp.map(TB.depts.from),people:pp.map(TB.people.from),locs:lc.map(TB.locs.from),tpls:tp.map(TB.tpls.from),rounds:rd.map(TB.rounds.from),users:us.map(TB.users.from),log:lg.map(l=>({id:l.id,at:fmtTs(l.at),u:l.user_name||'',t:l.t,ref:l.ref||''}))};
 migrate(D);snapAll();lastLoad=Date.now()}
 function setSync(st){syncState=st;const el=document.getElementById('syncst');if(el){el.textContent=['محفوظ','جارٍ الحفظ…','لم يُحفظ'][st];el.className='sync s'+st}}
 function save(){clearTimeout(saveT);setSync(1);saveT=setTimeout(()=>{saveT=null;syncQ=syncQ.then(sync,sync)},450)}
@@ -510,7 +516,7 @@ function vReport(){const r=curR();if(!r){ui.view='rounds';return vRounds()}const
 const ncs=[];r.secs.forEach(sec=>sec.items.forEach(it=>{const x=r.res[it.id];if(x&&isF(x.r))ncs.push({sec,it,x})}));
 const res=v=>v==='na'?'لا ينطبق':`${lvT(v)} (${fmtV(val(v))})`;
 return `<div class="row noprint" style="margin-bottom:14px"><button class="btn" data-act="back-round">رجوع للجولة</button><span class="sp"></span>${!isViewer()&&ncs.length?'<button class="btn" data-act="email">نص البريد</button>':''}<button class="btn pri" data-act="print">طباعة أو حفظ PDF</button></div>
-<article class="report"><header class="rh"><div class="row">${D.org.logo?`<img src="${esc(D.org.logo)}" alt="" style="width:64px;height:64px;object-fit:contain">`:''}<div><div class="org">${esc(D.org.name)}</div><div class="mute">${esc(D.org.unit||'')}</div></div><span class="sp"></span><div style="text-align:end"><span class="mute">رقم الجولة</span><br><b>${esc(r.no)}</b></div></div><h1>تقرير جولة تدقيق: ${esc(p.loc.name)}</h1></header>
+<article class="report"><header class="rh"><div class="row">${rLogo()}<div><div class="org">${esc(rName())}</div><div class="mute">${esc(D.org.unit||'')}</div></div><span class="sp"></span><div style="text-align:end"><span class="mute">رقم الجولة</span><br><b>${esc(r.no)}</b></div></div><h1>تقرير جولة تدقيق: ${esc(p.loc.name)}</h1></header>
 <div class="kv"><div><span>الدائرة</span>${esc(p.dir.name)}</div><div><span>القسم</span>${esc(p.dept.name)}</div><div><span>المكان</span>${esc(p.loc.name)}</div><div><span>تاريخ الجولة</span>${fd(r.date)}</div><div><span>المدقق</span>${esc(IX.user[r.aud]?.name||'')}</div><div><span>قائمة التدقيق</span>${esc(r.tplName)}</div></div>
 <h2>الخلاصة</h2><div class="row" style="gap:24px"><div style="font-size:44px;font-weight:700;line-height:1" class="c-${pctC(s.pct)}">${pTxt(s.pct)}</div><div><b>التقييم: ${g.t}</b>${g.why?` <span class="mute">(${g.why})</span>`:''}<br>${esc(lvT('ok'))} ${s.ok} · ${esc(lvT('p50'))} ${s.part} · ${esc(lvT('nc'))} ${s.nc} · لا ينطبق ${s.na}${s.pend?` · غير مقيّم ${s.pend}`:''} · الحالة: ${RST[r.status]}</div></div>
 <h2>النتائج حسب المحور</h2><div class="scroll"><table class="tbl"><thead><tr><th>المحور</th><th class="num">البنود</th><th class="num">ملاحظات</th><th class="num">المطابقة</th></tr></thead><tbody>${r.secs.map(sec=>{const ss=secScore(r,sec);return `<tr><td>${esc(sec.name)}</td><td class="num">${sec.items.length}</td><td class="num">${ss.nc}</td><td class="num"><b>${pTxt(ss.pct)}</b></td></tr>`}).join('')}</tbody></table></div>
@@ -545,7 +551,7 @@ function sUsers(){const link=location.href.split('#')[0];return `<p class="sub">
 <div class="scroll"><table class="tbl stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الدوائر المسموحة</th></tr></thead><tbody>${D.users.map(u=>`<tr><td><input aria-label="الاسم" data-u="name" data-id="${u.id}" value="${esc(u.name)}"></td><td dir="ltr" style="text-align:right">${esc(u.email)}${u.id===D.cur?' <span class="tag">أنت</span>':''}</td><td><select aria-label="الدور" data-u="role" data-id="${u.id}">${Object.entries(ROLE).map(([k,v])=>`<option value="${k}" ${u.role===k?'selected':''}>${v}</option>`).join('')}</select></td><td>${u.role==='admin'?'<span class="mute">كل الدوائر</span>':u.role==='disabled'?'<span class="mute">بدون صلاحيات</span>':D.dirs.length?`<div class="grid" style="gap:4px">${D.dirs.map(d=>`<label class="chk"><input type="checkbox" data-ud="${d.id}" data-id="${u.id}" ${(u.dirs||[]).includes(d.id)?'checked':''}> ${esc(d.name)}</label>`).join('')}</div>`:'<span class="mute">أضف الدوائر من تبويب الهيكل أولًا</span>'}</td></tr>`).join('')}</tbody></table></div>`}
 
 function sPeople(){return `<p class="sub">الأشخاص الذين تُكلَّف إليهم المخالفات ويُراسَلون بالبريد. لا يحتاجون حسابًا في النظام.</p><div class="scroll"><table class="tbl stack"><thead><tr><th>الاسم</th><th>المسمى</th><th>البريد</th><th></th></tr></thead><tbody>${D.people.map(p=>`<tr><td><input aria-label="الاسم" data-pp="name" data-id="${p.id}" value="${esc(p.name)}"></td><td><input aria-label="المسمى" data-pp="title" data-id="${p.id}" value="${esc(p.title||'')}"></td><td><input aria-label="البريد" type="email" dir="ltr" data-pp="email" data-id="${p.id}" value="${esc(p.email)}"></td><td><button class="btn sm dan" data-act="pdel" data-id="${p.id}">حذف</button></td></tr>`).join('')}</tbody></table></div><button class="btn pri mt" data-act="padd">+ إضافة شخص</button>`}
-function sGen(){const th=D.org.th;return `<div class="g2" style="margin-top:0"><section class="card grid"><h2>الهوية</h2><label class="f" for="on">اسم الجهة<input id="on" data-org="name" value="${esc(D.org.name)}"></label><label class="f" for="ou">اسم الوحدة في التقارير<input id="ou" data-org="unit" value="${esc(D.org.unit||'')}"></label><div class="row"><label class="btn" for="logo-in">رفع الشعار</label><input id="logo-in" type="file" accept="image/*" data-logo class="vh">${D.org.logo?`<img src="${esc(D.org.logo)}" alt="الشعار" style="height:48px;border-radius:6px"><button class="btn sm dan" data-act="nologo">إزالة</button>`:''}</div>
+function sGen(){const th=D.org.th;return `<div class="g2" style="margin-top:0"><section class="card grid"><h2>الهوية</h2><label class="f" for="on">اسم الجهة<input id="on" data-org="name" value="${esc(D.org.name)}"></label><label class="f" for="ou">اسم الوحدة في التقارير<input id="ou" data-org="unit" value="${esc(D.org.unit||'')}"></label><div class="row"><label class="btn" for="logo-in">رفع شعار رأس الصفحة</label><input id="logo-in" type="file" accept="image/*" data-logo class="vh">${D.org.logo?`<img src="${esc(D.org.logo)}" alt="الشعار" style="height:48px;border-radius:6px"><button class="btn sm dan" data-act="nologo">إزالة</button>`:''}</div><label class="f" for="orn">اسم الجهة في التقارير والكشوفات المطبوعة<input id="orn" data-org="rname" value="${esc(D.org.rname||'')}" placeholder="${esc(D.org.name)}"></label><div class="row"><label class="btn" for="rlogo-in">رفع شعار التقارير</label><input id="rlogo-in" type="file" accept="image/*" data-rlogo class="vh">${D.org.rlogo?`<img src="${esc(D.org.rlogo)}" alt="شعار التقارير" style="height:48px;max-width:260px;object-fit:contain"><button class="btn sm dan" data-act="norlogo">إزالة</button>`:'<span class="mute" style="font-size:14px">يُستخدم شعار رأس الصفحة إن لم يُرفع</span>'}</div>
 <h2 class="mt">حدود التقييم</h2><div class="g4" style="grid-template-columns:repeat(3,minmax(0,1fr))"><label class="f" for="th0">ممتاز من<input id="th0" type="number" min="0" max="100" data-th="0" value="${th[0]}"></label><label class="f" for="th1">جيد من<input id="th1" type="number" min="0" max="100" data-th="1" value="${th[1]}"></label><label class="f" for="th2">مقبول من<input id="th2" type="number" min="0" max="100" data-th="2" value="${th[2]}"></label></div><p class="mute" style="font-size:14px">وما دون حد «مقبول» يُقيّم «ضعيف».</p>
 <h2 class="mt">أزرار التقييم وعلاماتها</h2><p class="mute" style="font-size:14px">نسبة المطابقة = مجموع (علامة البند × وزنه) ÷ مجموع الأوزان، و«لا ينطبق» لا يُحتسب. أي بند علامته أقل من 1 يصير ملاحظة تُكلَّف وتُتابَع.</p>${D.org.lv.map((l,i)=>`<div class="row" style="flex-wrap:nowrap"><label class="f" for="lt-${i}" style="flex:1">اسم الزر<input id="lt-${i}" data-lv="${i}" data-lf="t" value="${esc(l.t)}"></label><label class="f" for="lvv-${i}" style="width:6.5em">العلامة<input id="lvv-${i}" type="number" step="0.05" min="0" max="1" data-lv="${i}" data-lf="v" value="${l.v}" ${l.k==='ok'||l.k==='nc'?'disabled title="ثابتة"':''}></label></div>`).join('')}</section>
 <section class="card grid"><h2>البيانات</h2><p>البيانات محفوظة في قاعدة البيانات السحابية ومحمية بالصلاحيات، وتُحفظ تلقائيًا مع كل تعديل.</p><div class="row"><button class="btn" data-act="refresh">تحديث البيانات</button><button class="btn" data-act="export">تنزيل نسخة احتياطية</button></div>
@@ -556,7 +562,11 @@ const tabs=[['struct','الهيكل'],['tpl','قوائم التدقيق'],['user
 return `<h1>الإعدادات</h1><div class="tabs scroll" role="tablist">${tabs.map(([k,v])=>`<button class="pill ${ui.stab===k?'on':''}" role="tab" aria-selected="${ui.stab===k}" data-act="stab" data-v="${k}">${v}</button>`).join('')}</div>${({struct:sStruct,tpl:sTpl,users:sUsers,people:sPeople,gen:sGen,log:sLog}[ui.stab]||sStruct)()}`}
 
 /* ---------- render ---------- */
-function render(){if(!D)return;index();renderHdr();const v={dash:vDash,rounds:vRounds,round:vRound,report:vReport,tasks:vTasks,settings:vSettings}[ui.view]||vDash;app.innerHTML=v();trendRO.disconnect();const s=document.getElementById('trend');if(s)trendRO.observe(s)}
+const rName=()=>D.org.rname||D.org.name;
+const rLogo=()=>{const l=D.org.rlogo||D.org.logo;return l?`<img src="${esc(l)}" alt="" class="rlg">`:''};
+const PTITLE={dash:'لوحة المؤشرات',rounds:'سجل الجولات',tasks:'المهام والإجراءات التصحيحية',settings:'الإعدادات'};
+const pHead=v=>PTITLE[v]?`<div class="phead ponly">${rLogo()}<div><div class="org">${esc(rName())}</div><div class="mute">${esc(D.org.unit||'')}</div></div><span class="sp"></span><div style="text-align:end"><b>${PTITLE[v]}</b><br><span class="mute">تاريخ الطباعة: ${fd(today())}</span></div></div>`:'';
+function render(){if(!D)return;index();renderHdr();const v={dash:vDash,rounds:vRounds,round:vRound,report:vReport,tasks:vTasks,settings:vSettings}[ui.view]||vDash;app.innerHTML=pHead(ui.view)+v();trendRO.disconnect();const s=document.getElementById('trend');if(s)trendRO.observe(s)}
 const go=v=>{ui.view=v;render();window.scrollTo(0,0)};
 
 /* ---------- modal ---------- */
@@ -575,11 +585,11 @@ const b=[ppl.length?`السادة ${ppl.map(x=>x.name).join(' و')} المحتر
 b.push(items.length?`رُصدت ${items.length===1?'ملاحظة واحدة':items.length===2?'ملاحظتان':items.length+(items.length<11?' ملاحظات':' ملاحظة')}${who?' ضمن مسؤوليتكم':''}، نأمل اتخاذ الإجراء التصحيحي ضمن الموعد المحدد:`:'لم تُرصد أي ملاحظات مخالفة، شاكرين التزامكم.','');
 items.forEach((o,i)=>{b.push(`${i+1}) ${o.it.text}${o.it.crit?' [بند حرج]':''}`,`   المحور: ${o.sec.name}`,`   التقييم: ${lvT(o.x.r)} (${fmtV(val(o.x.r))})`);if(o.x.note)b.push(`   الملاحظة: ${o.x.note}`);b.push(`   الخطورة: ${SEV[o.x.sev]||'—'} | المسؤول: ${IX.person[o.x.asg]?.name||'غير محدد'} | موعد التصحيح: ${fd(o.x.due)}`);if(o.x.ph&&o.x.ph.length)b.push(`   الصور: ${o.x.ph.length} مرفقة في تقرير الجولة`);b.push('')});
 if(items.length)b.push('يرجى إفادتنا بما تم اتخاذه مع إرفاق ما يثبت التصحيح.','');
-b.push('مع الاحترام،',me().name,`${D.org.unit||''} - ${D.org.name}`);return{subj,body:b.join('\n'),to:ppl}}
+b.push('مع الاحترام،',me().name,`${D.org.unit||''} - ${rName()}`);return{subj,body:b.join('\n'),to:ppl}}
 function mailPerson(pid){const p=IX.person[pid];const a=actions(visRounds()).filter(o=>o.x.asg===pid&&o.x.st!=='closed').sort((x,y)=>(x.x.due||'')<(y.x.due||'')?-1:1);
 const b=[`السيد/ة ${p.name} المحترم/ة،`,'تحية طيبة وبعد،','',`نذكّركم بالإجراءات التصحيحية التالية المكلّفين بها والتي لم تُغلق بعد (${a.length}):`,''];
 a.forEach((o,i)=>{const l=P(o.r.loc);b.push(`${i+1}) ${o.it.text} - ${l.loc.name}`);if(o.x.note)b.push(`   الملاحظة: ${o.x.note}`);b.push(`   جولة ${o.r.no} بتاريخ ${fd(o.r.date)} | الموعد: ${fd(o.x.due)}${late(o)?' (متأخر)':''} | الحالة: ${AST[o.x.st||'open']}`,'')});
-b.push('نأمل إنجازها وإفادتنا بما تم.','','مع الاحترام،',me().name,`${D.org.unit||''} - ${D.org.name}`);return{subj:`تذكير بإجراءات تصحيحية مفتوحة (${a.length})`,body:b.join('\n'),to:[p]}}
+b.push('نأمل إنجازها وإفادتنا بما تم.','','مع الاحترام،',me().name,`${D.org.unit||''} - ${rName()}`);return{subj:`تذكير بإجراءات تصحيحية مفتوحة (${a.length})`,body:b.join('\n'),to:[p]}}
 let mailCtx=null;
 function showMail(m,extra){const to=m.to.map(p=>p.email).filter(Boolean);const href=`mailto:${to.join(',')}?subject=${encodeURIComponent(m.subj)}&body=${encodeURIComponent(m.body.length>1800?m.body.slice(0,1800)+'\n…':m.body)}`;
 openModal(`<div class="row"><h2 style="margin:0">نص البريد الجاهز</h2><span class="sp"></span><button class="btn sm" data-act="mclose">إغلاق</button></div>${extra||''}
@@ -636,6 +646,7 @@ tdel:d=>{const t=IX.tpl[ui.tpl];if(d.k==='sec')ask('حذف المحور وكل �
 padd:()=>{D.people.push({id:uid(),name:'شخص جديد',title:'',email:''});save();render()},
 pdel:d=>{const p=IX.person[d.id];ask(`حذف «${p.name}» من قائمة المكلّفين؟ المخالفات المكلّف بها ستظهر «غير محدد».`,()=>{D.people=D.people.filter(x=>x.id!==d.id);log(`حذف المكلّف «${p.name}»`);save();render()},'حذف')},
 nologo:()=>{D.org.logo='';save();render()},
+norlogo:()=>{D.org.rlogo='';save();render()},
 export:()=>{try{const blob=new Blob([JSON.stringify(D)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=`audit-backup-${today()}.json`;document.body.appendChild(a);a.click();setTimeout(()=>{URL.revokeObjectURL(a.href);a.remove()},1500);log('تنزيل نسخة احتياطية');save();if(framed)toast('إذا لم يبدأ التنزيل، افتح الصفحة مباشرة في المتصفح.',5000)}catch(e){toast('تعذّر التنزيل هنا')}},
 demo:()=>ask('تحميل بيانات تجريبية للتجربة؟ يمكنك حذفها لاحقًا من نفس المكان.',()=>{const S=seed(),M={};const map=id=>M[id]||(M[id]=uid());
 S.dirs.forEach(d=>d.id=map(d.id));S.depts.forEach(d=>d.dir=map(d.dir));S.people.forEach(p=>p.id=map(p.id));S.locs.forEach(l=>l.owner=l.owner?map(l.owner):'');
@@ -674,7 +685,7 @@ if(d.pp){IX.person[d.id][d.pp]=t.value;save();return}
 if(d.org){D.org[d.org]=t.value;save();renderHdr();return}
 if(d.th){D.org.th[+d.th]=Math.max(0,Math.min(100,+t.value||0));save();return}
 if(d.lv){const l=D.org.lv[+d.lv];if(d.lf==='t'){if(t.value.trim())l.t=t.value.trim()}else if(l.k!=='ok'&&l.k!=='nc'){const v=Math.round(Math.max(.05,Math.min(.95,+t.value||0))*100)/100;l.v=v;t.value=v}log(`تعديل زر التقييم «${l.t}» (${fmtV(l.v)})`);save();return}
-if('logo' in d&&t.files[0]){const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,240/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);D.org.logo=c.toDataURL('image/png');save();render()};im.src=fr.result};fr.readAsDataURL(t.files[0]);return}
+if(('logo' in d||'rlogo' in d)&&t.files[0]){const key='rlogo' in d?'rlogo':'logo',mx=key==='rlogo'?900:240;const fr=new FileReader();fr.onload=()=>{const im=new Image();im.onload=()=>{const k=Math.min(1,mx/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);D.org[key]=c.toDataURL('image/png');log(key==='rlogo'?'تغيير شعار التقارير':'تغيير الشعار');save();render()};im.src=fr.result};fr.readAsDataURL(t.files[0]);return}
 });
 
 /* ---------- auth ---------- */
