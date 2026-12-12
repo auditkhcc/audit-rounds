@@ -16,165 +16,253 @@
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
 /* VOICE work: a formal inspection tool, calm, exact, official
-   IDEA the ruled inspection sheet on a clipboard, its result stamped as a ring
-   PICTURE the live trend chart on the dashboard; inside a round, the checklist itself with its score ring
-   COLOUR white ground, ink, deep teal band for the institution; green pass, red fail, amber pending
-   TYPE IBM Plex Sans Arabic throughout, weight carries hierarchy
-   LAYOUT teal top band with nav; content to 1240px; phone: nav at bottom, one column, sticky score bar */
+   IDEA an organised workspace: fixed side menu, one page header, content in tidy cards; never one endless list
+   COLOUR light grey canvas, white cards, deep teal for the institution; green pass, red fail, amber pending
+   TYPE IBM Plex Sans Arabic throughout, weight carries hierarchy, modest sizes
+   LAYOUT desktop: teal side menu on the right + content to 1320px; long content split by tabs, side lists and pages; phone: top bar, bottom nav, one column */
 :root{color-scheme:light dark;
---bg:light-dark(#ffffff,#0e1315);--ink:light-dark(#14161a,#e7ecec);--mute:light-dark(#5a6468,#9aa6a8);
---line:light-dark(#e1e6e7,#263133);--panel:light-dark(#f2f6f6,#151c1e);
---brand:light-dark(#0b5d63,#0c4448);--b2:light-dark(#0b5d63,#5cc4bd);
---ok:light-dark(#11805b,#3cc493);--nc:light-dark(#cf3328,#ff6f61);--warn:light-dark(#b06a00,#f2ad45);--na:light-dark(#848e91,#7f8a8d);
---okbg:light-dark(#e8f5ef,#12271e);--ncbg:light-dark(#fcecea,#2c1614);--warnbg:light-dark(#fdf3e3,#2a2010)}
+--canvas:light-dark(#f3f5f6,#0b0f10);--bg:light-dark(#ffffff,#141a1c);--ink:light-dark(#15191c,#e7ecec);--mute:light-dark(#5d686c,#9aa6a8);
+--line:light-dark(#e2e7e9,#263133);--panel:light-dark(#f2f5f6,#1a2224);--hov:light-dark(#eef4f4,#1c2729);
+--brand:light-dark(#0b4f54,#0a3a3d);--brand2:light-dark(#0b5d63,#0c4448);--b2:light-dark(#0b6b70,#5cc4bd);--b2bg:light-dark(#e4f1f1,#13292a);
+--ok:light-dark(#11805b,#3cc493);--nc:light-dark(#cf3328,#ff6f61);--warn:light-dark(#a86500,#f2ad45);--na:light-dark(#848e91,#7f8a8d);
+--okbg:light-dark(#e7f4ee,#12271e);--ncbg:light-dark(#fcecea,#2c1614);--warnbg:light-dark(#fdf3e3,#2a2010);
+--sh:0 1px 2px rgba(16,24,40,.05),0 1px 3px rgba(16,24,40,.06);--r:12px}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
-body{background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
+body{background:var(--canvas);color:var(--ink);font:15px/1.55 "IBM Plex Sans Arabic","Segoe UI",Tahoma,sans-serif;overflow-x:clip}
 button,input,select,textarea{font:inherit;color:inherit}
 img{max-width:100%}
 .vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+svg.i{width:19px;height:19px;flex:none}
+
+/* ---------- top bar (login) and side menu (signed in) ---------- */
 .top{background:var(--brand);color:#fff;padding:10px max(4vw,16px);display:flex;flex-wrap:wrap;align-items:center;gap:10px 18px}
-.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:18px}
-.brand .lg{width:36px;height:36px;border-radius:9px;object-fit:cover;flex:none}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;line-height:1.3}
+.brand .lg{width:38px;height:38px;border-radius:10px;object-fit:cover;flex:none}
 .brand img.lg{background:#fff;padding:3px;object-fit:contain}
+.brand small{display:block;font-weight:400;font-size:12px;opacity:.75}
 .rlg{height:60px;max-width:300px;object-fit:contain;flex:none}
 .ponly{display:none}
-.phead{align-items:center;gap:14px;border-bottom:3px solid var(--brand);padding-bottom:10px;margin-bottom:16px}
+.phead{align-items:center;gap:14px;border-bottom:3px solid var(--brand2);padding-bottom:10px;margin-bottom:16px}
 .phead .org{font-weight:700;font-size:18px}
-.nav{display:flex;gap:4px;margin-inline-start:auto}
-.nav button{background:none;border:0;color:#cfe8e8;padding:8px 14px;border-radius:9px;cursor:pointer;min-height:42px;font-weight:500;display:flex;align-items:center;gap:7px}
-.nav button svg{width:19px;height:19px}
-.nav button.on{background:rgba(255,255,255,.17);color:#fff}
+.nav{display:flex;gap:4px}
+.nav button{background:none;border:0;color:#cfe5e5;padding:8px 12px;border-radius:10px;cursor:pointer;min-height:44px;font-weight:500;display:flex;align-items:center;gap:10px;text-align:start}
+.nav button svg{width:20px;height:20px;flex:none}
+.nav button:hover{background:rgba(255,255,255,.08);color:#fff}
+.nav button.on{background:rgba(255,255,255,.16);color:#fff;font-weight:600}
+.nav .bdg{margin-inline-start:auto;background:#ffd76a;color:#3a2a00;border-radius:20px;font-size:12px;font-weight:700;padding:0 8px;line-height:20px}
+.nav .bdg.r{background:#ff8a7e;color:#3b0a05}
 .who{display:flex;align-items:center;gap:8px;font-size:14px}
-.who select{background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.32);color:#fff;border-radius:9px;padding:6px 8px;font-size:14px;min-height:38px;width:auto;max-width:240px}
-.who option{color:#14161a;background:#fff}
-.dirnm{font-weight:600;background:rgba(255,255,255,.12);border-radius:9px;padding:6px 10px}
-.sync{font-size:12px;opacity:.9;white-space:nowrap}.sync.s1{color:#ffd76a}.sync.s2{color:#ffb4ab;font-weight:600}
+.who select,.sdir select{background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.28);color:#fff;border-radius:10px;padding:6px 10px;font-size:14px;min-height:40px}
+.who option,.sdir option{color:#14161a;background:#fff}
+.dirnm{font-weight:600;background:rgba(255,255,255,.1);border-radius:10px;padding:8px 12px;display:block}
+.sync{font-size:12px;opacity:.9;white-space:nowrap;display:inline-flex;align-items:center;gap:6px}
+.sync::before{content:'';width:8px;height:8px;border-radius:50%;background:#62d6a0}
+.sync.s1::before{background:#ffd76a}.sync.s2::before{background:#ff8a7e}
+.sync.s1{color:#ffd76a}.sync.s2{color:#ffb4ab;font-weight:600}
 .me{white-space:nowrap}
-.btn.wbtn{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
-.top>.instm{display:none}
+.btn.wbtn{background:transparent;color:#fff;border-color:rgba(255,255,255,.35)}
 .btn.wbtn:hover{border-color:#fff;background:rgba(255,255,255,.1)}
+.top>.instm{display:none}
+body.shell{display:grid;grid-template-columns:256px minmax(0,1fr);min-height:100vh}
+body.shell .top{position:sticky;top:0;height:100vh;overflow:auto;flex-direction:column;flex-wrap:nowrap;align-items:stretch;gap:0;padding:18px 14px}
+body.shell .top>.instm{display:none}
+.sdir{margin:18px 0 10px}
+.sdir .lb{font-size:12px;opacity:.7;margin:0 4px 6px;display:block}
+.sdir select{width:100%}
+body.shell .nav{flex-direction:column;margin-top:6px}
+.sfoot{margin-top:auto;padding-top:16px;border-top:1px solid rgba(255,255,255,.14);display:grid;gap:10px;font-size:14px}
+.ucard{display:flex;align-items:center;gap:10px}
+.av{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-weight:700;flex:none}
+.ucard small{display:block;opacity:.75;font-size:12px}
+.sfoot .row .btn{flex:1}
 .login{max-width:440px;margin:6vh auto 0}
-.login h1{font-size:28px}
+.login h1{font-size:26px}
 .demo{font-size:12px;background:#ffd76a;color:#3a2a00;border-radius:20px;padding:2px 10px;font-weight:600;white-space:nowrap}
-main{max-width:1240px;margin:0 auto;padding:22px max(4vw,16px) 96px}
-h1{font-size:clamp(26px,3.4vw,38px);line-height:1.2;margin:0 0 6px;font-weight:700;text-wrap:balance;letter-spacing:-.01em}
-h2{font-size:20px;margin:0 0 12px;font-weight:600}
-h3{font-size:17px;margin:0 0 8px;font-weight:600}
+main{max-width:1320px;width:100%;margin:0 auto;padding:26px 32px 80px}
+
+/* ---------- type, layout primitives ---------- */
+h1{font-size:24px;line-height:1.3;margin:0 0 4px;font-weight:700;text-wrap:balance}
+h2{font-size:17px;margin:0 0 12px;font-weight:600}
+h3{font-size:15px;margin:0 0 8px;font-weight:600}
 p{margin:0 0 10px}
-.sub{color:var(--mute);margin:0 0 16px}
+.sub{color:var(--mute);margin:0 0 16px;font-size:14px}
 .mute{color:var(--mute)}
+.sm-t{font-size:13px}
 .mt{margin-top:16px}
 .row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
 .sp{flex:1}
-.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 16px;min-height:44px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:8px;justify-content:center;white-space:nowrap}
-.btn:hover{border-color:var(--b2)}
+.phd{display:flex;flex-wrap:wrap;align-items:flex-end;gap:12px 20px;margin-bottom:20px}
+.phd>div:first-child{flex:1 1 320px}
+.phd .sub{margin:0}
+.phd .acts{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:8px 16px;min-height:40px;cursor:pointer;font-weight:500;display:inline-flex;align-items:center;gap:8px;justify-content:center;white-space:nowrap;box-shadow:0 1px 1px rgba(16,24,40,.04)}
+.btn:hover{border-color:var(--b2);color:var(--b2)}
 .btn.pri{background:var(--b2);border-color:var(--b2);color:light-dark(#fff,#062b2e)}
+.btn.pri:hover{filter:brightness(1.08);color:light-dark(#fff,#062b2e)}
 .btn.dan{color:var(--nc);border-color:color-mix(in srgb,var(--nc) 35%,transparent)}
-.btn.sm{min-height:36px;padding:4px 12px;font-size:14px}
+.btn.dan:hover{background:var(--ncbg);color:var(--nc)}
+.btn.ghost{border-color:transparent;box-shadow:none;background:none}
+.btn.ghost:hover{background:var(--hov)}
+.btn.sm{min-height:34px;padding:4px 12px;font-size:14px}
 .btn:disabled{opacity:.45;cursor:not-allowed}
-.lnk{background:none;border:0;color:var(--b2);font-weight:600;cursor:pointer;padding:8px 0;min-height:40px}
+.lnk{background:none;border:0;color:var(--b2);font-weight:600;cursor:pointer;padding:6px 0;min-height:36px}
+.lnk:hover{text-decoration:underline}
 :focus-visible{outline:3px solid color-mix(in srgb,var(--b2) 55%,transparent);outline-offset:2px}
-input,select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:9px;padding:8px 11px;font-size:16px;min-height:44px;width:100%}
-input[type=checkbox]{width:20px;height:20px;min-height:0;accent-color:var(--b2)}
+input,select,textarea{border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 11px;font-size:15px;min-height:40px;width:100%}
+input:focus,select:focus,textarea:focus{border-color:var(--b2);outline:none;box-shadow:0 0 0 3px color-mix(in srgb,var(--b2) 18%,transparent)}
+input[type=checkbox]{width:18px;height:18px;min-height:0;accent-color:var(--b2);box-shadow:none}
 textarea{min-height:72px;resize:vertical}
 input:disabled,select:disabled,textarea:disabled{background:var(--panel);opacity:.85}
-label.f{display:grid;gap:4px;font-size:14px;color:var(--mute)}
+label.f{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
 label.f[hidden]{display:none}
-label.f>*{color:var(--ink)}
-.chk{display:flex;align-items:center;gap:8px;font-size:15px;cursor:pointer;white-space:nowrap}
-.card{border:1px solid var(--line);border-radius:14px;padding:18px}
-.panel{background:var(--panel);border-radius:14px;padding:18px}
+label.f>*{color:var(--ink);font-weight:400}
+.chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;white-space:nowrap}
+.card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
+.card.np{padding:0}
+.ch{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}
+.ch h2{margin:0}
+.ch .sub{margin:0}
+.card.np>.ch{padding:16px 20px 0}
+.panel{background:var(--panel);border-radius:var(--r);padding:16px}
 .grid{display:grid;gap:14px}
-.dgrid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:16px;margin-top:16px}
+.dgrid{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:16px;margin-top:16px}
 .g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-top:16px}
 .g4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
-.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:14px;color:var(--mute);margin-bottom:6px}
-.crumbs button{background:none;border:0;color:var(--b2);cursor:pointer;padding:4px 2px;font-weight:500}
+.crumbs{display:flex;flex-wrap:wrap;gap:4px;align-items:center;font-size:13px;color:var(--mute);margin-bottom:4px}
+.crumbs button{background:none;border:0;color:var(--b2);cursor:pointer;padding:2px;font-weight:500}
 .scope{display:flex;flex-wrap:wrap;gap:8px}
 .scope select{width:auto;min-width:150px;flex:1 1 150px}
-.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-top:16px}
-.kpi{background:var(--panel);border-radius:12px;padding:12px 16px}
-.kpi .k{font-size:14px;color:var(--mute)}
-.kpi .v{font-size:clamp(28px,3vw,36px);font-weight:700;line-height:1.2;font-variant-numeric:tabular-nums}
-.kpi .d{font-size:13px;color:var(--mute)}
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;padding:12px 16px;border-bottom:1px solid var(--line)}
+.toolbar select,.toolbar input{width:auto;flex:1 1 160px;max-width:240px}
+.toolbar .srch{flex:1 1 220px;max-width:320px}
+.toolbar .scope{flex:2 1 340px;flex-wrap:nowrap}
+.toolbar .scope select{max-width:none;min-width:0}
+.info{font-size:13px;color:var(--mute);margin-top:16px}
+
+/* tabs with counts */
+.tabsx{display:flex;gap:2px;overflow-x:auto;border-bottom:1px solid var(--line);padding:0 12px;scrollbar-width:thin}
+.tabsx button{background:none;border:0;border-bottom:2px solid transparent;padding:12px 12px 10px;cursor:pointer;font-weight:500;color:var(--mute);white-space:nowrap;display:inline-flex;gap:6px;align-items:center;min-height:44px}
+.tabsx button:hover{color:var(--ink)}
+.tabsx button.on{color:var(--b2);border-bottom-color:var(--b2);font-weight:600}
+.cnt{background:var(--panel);color:var(--mute);border-radius:20px;font-size:12px;font-weight:600;padding:0 8px;line-height:20px}
+.tabsx button.on .cnt{background:var(--b2bg);color:var(--b2)}
+.cnt.r{background:var(--ncbg);color:var(--nc)}
+
+/* pager */
+.pager{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:12px 16px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+.pager .pg{display:flex;gap:4px;margin-inline-start:auto}
+.pager button{min-width:36px;min-height:34px;border:1px solid var(--line);background:var(--bg);border-radius:8px;cursor:pointer;font-weight:500}
+.pager button.on{background:var(--b2);color:light-dark(#fff,#062b2e);border-color:var(--b2)}
+.pager button:disabled{opacity:.4;cursor:default}
+
+/* kpis */
+.kpis{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.kpi{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:14px 16px;box-shadow:var(--sh);position:relative;overflow:hidden}
+.kpi::before{content:'';position:absolute;inset-inline-start:0;top:0;bottom:0;width:4px;background:var(--line)}
+.kpi.ok::before{background:var(--ok)}.kpi.warn::before{background:var(--warn)}.kpi.nc::before{background:var(--nc)}.kpi.br::before{background:var(--b2)}
+.kpi .k{font-size:13px;color:var(--mute);font-weight:500}
+.kpi .v{font-size:30px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
+.kpi .d{font-size:12px;color:var(--mute)}
 .c-ok{color:var(--ok)}.c-nc{color:var(--nc)}.c-warn,.c-p50{color:var(--warn)}.c-na{color:var(--na)}.c-p75{color:color-mix(in srgb,var(--ok) 60%,var(--warn))}
-.fig{position:relative;min-height:300px}
+.fig{position:relative;min-height:280px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr}
 .gl{stroke:var(--line)}
-.ax{fill:var(--mute);font-size:13px;font-family:inherit}
+.ax{fill:var(--mute);font-size:12px;font-family:inherit}
 .ln{stroke:var(--b2);stroke-width:3;fill:none;stroke-linejoin:round}
-.ar{fill:var(--b2);opacity:.12}
+.ar{fill:var(--b2);opacity:.1}
 .pt{fill:var(--bg);stroke:var(--b2);stroke-width:2.5}
 .vl{fill:var(--ink);font-size:13px;font-weight:600;font-family:inherit;paint-order:stroke;stroke:var(--bg);stroke-width:4px}
 .tl{stroke:var(--ok);stroke-dasharray:5 5;opacity:.7}
 .rows{display:grid}
-.rw{display:grid;grid-template-columns:minmax(6em,13em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line);background:none;border-inline:0;border-top:0;text-align:start;cursor:pointer;width:100%;border-radius:0}
-.rw:hover{background:var(--panel)}
+.rw{display:grid;grid-template-columns:minmax(6em,12em) minmax(0,1fr) 3.4em;gap:10px;align-items:center;padding:9px 8px;border-bottom:1px solid var(--line);background:none;border-inline:0;border-top:0;text-align:start;cursor:pointer;width:100%;border-radius:0}
+.rw:last-child{border-bottom:0}
+.rw:hover{background:var(--hov)}
 .rw .nm{font-weight:500;overflow-wrap:anywhere}
-.rw .nm small{display:block;color:var(--mute);font-weight:400;font-size:13px}
+.rw .nm small{display:block;color:var(--mute);font-weight:400;font-size:12px}
 .rw .pc{text-align:end;font-weight:700;font-variant-numeric:tabular-nums}
-.bar{height:12px;background:var(--panel);border-radius:6px;overflow:hidden}
+.bar{height:8px;background:var(--panel);border-radius:6px;overflow:hidden}
 .bar i{display:block;height:100%;border-radius:6px;background:var(--b2)}
 .bar i.ok{background:var(--ok)}.bar i.warn{background:var(--warn)}.bar i.nc{background:var(--nc)}.bar i.na{background:var(--na)}
-.stk{display:flex;height:16px;border-radius:8px;overflow:hidden;background:var(--panel)}
+.stk{display:flex;height:12px;border-radius:8px;overflow:hidden;background:var(--panel)}
 .stk i{display:block;height:100%}
-.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:14px;margin-top:8px}
+.leg{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;margin-top:8px}
 .leg b{display:inline-block;width:10px;height:10px;border-radius:3px;margin-inline-end:6px}
 .scroll{overflow-x:auto}
-.tbl{width:100%;border-collapse:collapse;font-size:15px}
-.tbl th{font-weight:600;color:var(--mute);font-size:14px;text-align:start;padding:8px;border-bottom:2px solid var(--line);white-space:nowrap}
-.tbl td{padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+.tbl{width:100%;border-collapse:collapse;font-size:14px}
+.tbl th{font-weight:600;color:var(--mute);font-size:13px;text-align:start;padding:10px 12px;background:var(--panel);border-bottom:1px solid var(--line);white-space:nowrap}
+.tbl td{padding:11px 12px;border-bottom:1px solid var(--line);vertical-align:middle}
+.tbl tbody tr:last-child td{border-bottom:0}
 .tbl tr.click{cursor:pointer}
-.tbl tr.click:hover td{background:var(--panel)}
+.tbl tr.click:hover td{background:var(--hov)}
+.card>.scroll>.tbl th:first-child,.card .tbl th:first-child{border-start-start-radius:0}
 .num{text-align:end;font-variant-numeric:tabular-nums;white-space:nowrap}
 .nw{white-space:nowrap}
-.chip{display:inline-block;font-size:13px;font-weight:600;border-radius:20px;padding:2px 10px;white-space:nowrap}
+.chip{display:inline-block;font-size:12px;font-weight:600;border-radius:20px;padding:2px 10px;white-space:nowrap}
 .chip.draft,.chip.open{background:var(--warnbg);color:var(--warn)}
-.chip.done,.chip.progress{background:color-mix(in srgb,var(--b2) 14%,transparent);color:var(--b2)}
+.chip.done,.chip.progress{background:var(--b2bg);color:var(--b2)}
 .chip.approved,.chip.closed{background:var(--okbg);color:var(--ok)}
 .chip.late,.chip.high{background:var(--ncbg);color:var(--nc)}
 .chip.med{background:var(--warnbg);color:var(--warn)}
 .chip.low{background:var(--panel);color:var(--mute)}
-.tag{display:inline-block;font-size:12px;font-weight:600;border-radius:5px;padding:0 7px;margin-inline-start:8px;background:var(--panel);color:var(--mute);vertical-align:2px}
+.tag{display:inline-block;font-size:11px;font-weight:600;border-radius:5px;padding:0 7px;margin-inline-start:8px;background:var(--panel);color:var(--mute);vertical-align:2px}
 .tag.crit{background:var(--ncbg);color:var(--nc)}
-.empty{padding:28px;text-align:center;color:var(--mute)}
-.rhead{display:grid;grid-template-columns:auto minmax(0,1fr);gap:20px;align-items:center}
-.ring{width:132px;height:132px}
-.rt{fill:none;stroke:var(--panel);stroke-width:12}
-.rv{fill:none;stroke-width:12;stroke-linecap:round;stroke:var(--b2)}
+.empty{padding:32px 16px;text-align:center;color:var(--mute)}
+.pct{display:inline-block;min-width:3.4em;text-align:center;font-weight:700;border-radius:8px;padding:2px 8px;font-variant-numeric:tabular-nums}
+.pct.ok{background:var(--okbg);color:var(--ok)}.pct.warn{background:var(--warnbg);color:var(--warn)}.pct.nc{background:var(--ncbg);color:var(--nc)}.pct.na{background:var(--panel);color:var(--mute)}
+.cell2 small{display:block;color:var(--mute);font-size:12px}
+
+/* ---------- round ---------- */
+.rhead{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:20px;align-items:center}
+.ring{width:112px;height:112px}
+.rt{fill:none;stroke:var(--panel);stroke-width:11}
+.rv{fill:none;stroke-width:11;stroke-linecap:round;stroke:var(--b2)}
 .rv.ok{stroke:var(--ok)}.rv.warn{stroke:var(--warn)}.rv.nc{stroke:var(--nc)}.rv.na{stroke:var(--na)}
-.rp{font-size:28px;font-weight:700;fill:var(--ink);font-family:inherit}
+.rp{font-size:26px;font-weight:700;fill:var(--ink);font-family:inherit}
 .rg{font-size:13px;fill:var(--mute);font-family:inherit}
-.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mute);font-size:15px}
+.meta{display:flex;flex-wrap:wrap;gap:4px 18px;color:var(--mute);font-size:14px}
 .meta b{color:var(--ink);font-weight:600}
-.rbar{position:sticky;top:0;z-index:15;background:var(--bg);border-bottom:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center;padding:10px 0;margin:14px 0 6px;font-size:14px}
-.rbar .prog{flex:1 1 140px;height:8px;background:var(--panel);border-radius:5px;overflow:hidden}
-.rbar .prog i{display:block;height:100%;background:var(--b2)}
-.seg3{display:inline-flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
-.seg3 button{border:0;background:none;padding:6px 14px;cursor:pointer;min-height:40px;font-size:14px}
+.cnts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.cnts span{background:var(--panel);border-radius:8px;padding:3px 10px;font-size:13px}
+.cnts b{font-variant-numeric:tabular-nums;margin-inline-start:4px}
+.racts{display:flex;flex-direction:column;gap:8px;align-items:stretch;min-width:170px}
+.rprog{display:flex;align-items:center;gap:10px;margin-top:16px;padding-top:14px;border-top:1px solid var(--line);font-size:13px;color:var(--mute)}
+.rprog .prog{flex:1;height:8px;background:var(--panel);border-radius:5px;overflow:hidden}
+.rprog .prog i{display:block;height:100%;background:var(--b2);border-radius:5px}
+.rlay{display:grid;grid-template-columns:280px minmax(0,1fr);gap:16px;margin-top:16px;align-items:start}
+.snav{position:sticky;top:16px;padding:12px;max-height:calc(100vh - 32px);overflow:auto}
+.snav h3{font-size:13px;color:var(--mute);margin:12px 6px 6px;font-weight:600}
+.seg3{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel)}
+.seg3 button{border:0;background:none;padding:6px 10px;cursor:pointer;min-height:38px;font-size:13px;flex:1 1 auto;font-weight:500}
 .seg3 button.on{background:var(--b2);color:light-dark(#fff,#062b2e)}
-.sec{margin-top:22px}
-.sech{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;width:100%;background:none;border:0;border-bottom:2px solid var(--ink);padding:8px 2px;cursor:pointer;color:inherit;font:inherit;text-align:start;min-height:48px}
-.sech:hover{background:var(--panel)}
-.sech .st{font-size:18px;font-weight:600}
-.sech .si{font-size:14px;color:var(--mute)}
-.sech .bar{flex:0 1 160px;min-width:80px}
-.chev{width:22px;height:22px;flex:none;color:var(--mute)}
-.sec.closed .chev{transform:rotate(90deg)}
-.sec.closed .secb{display:none}
-.sec.closed .sech{border-bottom-color:var(--line)}
-.item{display:grid;grid-template-columns:2.2em minmax(0,1fr) auto;gap:6px 12px;padding:12px 8px;border-bottom:1px solid var(--line);align-items:start}
-.item.nc{background:var(--ncbg)}
-.item .no{color:var(--mute);font-variant-numeric:tabular-nums;padding-top:9px;text-align:center}
+.sn{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 8px;width:100%;text-align:start;background:none;border:0;border-radius:10px;padding:9px 10px;cursor:pointer;align-items:center}
+.sn:hover{background:var(--hov)}
+.sn.on{background:var(--b2bg)}
+.sn.on .snn{color:var(--b2);font-weight:600}
+.snn{font-weight:500;font-size:14px;line-height:1.35}
+.sn small{color:var(--mute);font-size:12px}
+.sn .bar{grid-column:1/-1;height:5px}
+.sn .ck{color:var(--ok);font-weight:700}
+.sec{padding:0;overflow:hidden}
+.sec+.sec{margin-top:16px}
+.sech{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;padding:14px 18px;background:var(--panel);border-bottom:1px solid var(--line)}
+.sech .st{font-size:16px;font-weight:600}
+.sech .si{font-size:13px;color:var(--mute)}
+.sech .bar{flex:0 1 140px;min-width:80px}
+.secb{padding:0 18px}
+.secf{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 18px;border-top:1px solid var(--line);background:var(--panel)}
+.item{display:grid;grid-template-columns:2em minmax(0,1fr) auto;gap:6px 14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.secb>.item:last-of-type{border-bottom:0}
+.item.nc{background:var(--ncbg);margin-inline:-18px;padding-inline:18px}
+.item.p50,.item.p75{background:var(--warnbg);margin-inline:-18px;padding-inline:18px}
+.item .no{color:var(--mute);font-variant-numeric:tabular-nums;padding-top:9px;text-align:center;font-size:13px}
 .item .tx{padding-top:8px}
-.item .note{font-size:14px;color:var(--mute);margin-top:4px}
-.item.p50,.item.p75{background:var(--warnbg)}
-.seg{display:grid;grid-template-columns:repeat(4,minmax(70px,92px));gap:5px}
-.seg button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;min-height:52px;padding:4px 4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:12px;font-weight:500;line-height:1.25;text-align:center}
-.seg button b{font-size:17px;font-variant-numeric:tabular-nums;line-height:1.2}
+.item .note{font-size:13px;color:var(--mute);margin-top:4px}
+.seg{display:grid;grid-template-columns:repeat(4,minmax(66px,84px));gap:5px}
+.seg button{border:1.5px solid var(--line);background:var(--bg);border-radius:10px;min-height:50px;padding:4px;cursor:pointer;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;font-size:12px;font-weight:500;line-height:1.25;text-align:center}
+.seg button b{font-size:16px;font-variant-numeric:tabular-nums;line-height:1.2}
 .seg button.ok b{color:var(--ok)}.seg button.p75 b{color:color-mix(in srgb,var(--ok) 60%,var(--warn))}.seg button.p50 b{color:var(--warn)}.seg button.nc b{color:var(--nc)}.seg button.na b{color:var(--na)}
 .seg button.on b{color:inherit}
 .seg button.ok.on{background:var(--ok);border-color:var(--ok);color:#fff}
@@ -186,91 +274,154 @@ label.f>*{color:var(--ink)}
 .seg button:disabled:not(.on){opacity:.4}
 .det{grid-column:2/-1;display:grid;gap:10px;padding-top:4px}
 .phs{display:flex;flex-wrap:wrap;gap:8px}
-.ph{border:0;padding:0;background:none;cursor:zoom-in;border-radius:9px;overflow:hidden;width:86px;height:86px}
+.ph{border:0;padding:0;background:none;cursor:zoom-in;border-radius:9px;overflow:hidden;width:80px;height:80px}
 .ph img{width:100%;height:100%;object-fit:cover;display:block}
-.addph{width:86px;height:86px;border:2px dashed var(--line);border-radius:9px;display:grid;place-items:center;color:var(--b2);font-weight:600;cursor:pointer;font-size:14px;text-align:center}
+.addph{width:80px;height:80px;border:2px dashed var(--line);border-radius:9px;display:grid;place-items:center;color:var(--b2);font-weight:600;cursor:pointer;font-size:13px;text-align:center;background:var(--bg)}
 .addph input{position:absolute;opacity:0;width:1px;height:1px}
-.nagrp{margin-top:8px;border:1px dashed var(--line);border-radius:10px;padding:0 10px}
-.nagrp summary{cursor:pointer;padding:9px 0;font-size:14px;font-weight:600;color:var(--na);min-height:40px}
-.nagrp summary .mute{font-weight:400;font-size:13px}
+.nagrp{margin:8px 0 14px;border:1px dashed var(--line);border-radius:10px;padding:0 12px}
+.nagrp summary{cursor:pointer;padding:9px 0;font-size:13px;font-weight:600;color:var(--na);min-height:38px}
+.nagrp summary .mute{font-weight:400;font-size:12px}
 .nagrp .item{opacity:.85}
 .nagrp .item:last-child{border-bottom:0}
-.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:14px 0 18px;padding-bottom:4px}
-.tabs .pill{flex:1 1 auto}
-.pill{border:1px solid var(--line);background:var(--bg);border-radius:30px;padding:6px 16px;min-height:40px;cursor:pointer;white-space:nowrap;font-weight:500}
-.pill.on{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+
+/* ---------- settings ---------- */
+.slay{display:block}
+.smenu{display:flex;gap:4px;overflow-x:auto;padding:6px;margin-bottom:16px;scrollbar-width:thin}
+.smenu button{display:flex;gap:8px;align-items:center;flex:none;background:none;border:0;border-radius:10px;padding:9px 14px;cursor:pointer;text-align:start;white-space:nowrap}
+.smenu button:hover{background:var(--hov)}
+.smenu button.on{background:var(--b2bg)}
+.smenu button.on b{color:var(--b2)}
+.smenu svg{width:19px;height:19px;flex:none;color:var(--b2)}
+.smenu b{display:block;font-weight:600;font-size:14px}
+.smenu small{display:none}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+.pill{border:1px solid var(--line);background:var(--bg);border-radius:30px;padding:5px 14px;min-height:36px;cursor:pointer;white-space:nowrap;font-weight:500;font-size:14px;display:inline-flex;gap:6px;align-items:center}
+.pill:hover{border-color:var(--b2)}
+.pill.on{background:var(--b2);color:light-dark(#fff,#062b2e);border-color:var(--b2)}
+.pill.on .cnt{background:rgba(255,255,255,.22);color:inherit}
+.pill.add{border-style:dashed;color:var(--b2)}
+.md{display:grid;grid-template-columns:270px minmax(0,1fr);min-height:420px}
+.mdl{border-inline-end:1px solid var(--line);padding:12px;display:flex;flex-direction:column;gap:4px;background:var(--panel);border-end-start-radius:var(--r)}
+.mdl .lh{display:flex;align-items:center;gap:8px;padding:4px 6px 8px;font-size:13px;color:var(--mute);font-weight:600}
+.mdi{display:block;width:100%;text-align:start;background:none;border:1px solid transparent;border-radius:10px;padding:9px 12px;cursor:pointer}
+.mdi:hover{background:var(--bg)}
+.mdi.on{background:var(--bg);border-color:var(--line);box-shadow:var(--sh)}
+.mdi.on b{color:var(--b2)}
+.mdi b{display:block;font-weight:600;font-size:14px}
+.mdi small{color:var(--mute);font-size:12px}
+.mdr{padding:18px 20px}
+.mdl .btn{margin-top:6px}
 .tree{margin-bottom:14px}
-.tree .dept{margin:10px 0 0;padding-inline-start:14px;border-inline-start:2px solid var(--line)}
-.tree .dept>summary,.tlinks>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:6px 0;list-style:none}
+.tree .dept>summary,.tlinks>summary{cursor:pointer;min-height:44px;display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:4px 0;list-style:none}
 .tree .dept>summary::-webkit-details-marker,.tlinks>summary::-webkit-details-marker{display:none}
-.tree .dept>summary::before,.tlinks>summary::before{content:'▾';color:var(--b2);font-size:22px;line-height:1;width:1em;text-align:center;flex:none}
-.tree .dept:not([open])>summary::before,.tlinks:not([open])>summary::before{content:'◂'}
-.tree .dept>summary:hover,.tlinks>summary:hover{color:var(--b2)}
+.tlinks>summary::before{content:'▾';color:var(--b2);font-size:20px;line-height:1;width:1em;text-align:center;flex:none}
+.tlinks:not([open])>summary::before{content:'◂'}
 .tlinks h3{margin:0}
-.tree .locs{padding-inline-start:18px}
-.tree .loc{margin-top:8px}
-.tree input{flex:1 1 200px;width:auto}
-.tree select{flex:0 1 220px;width:auto}
-.big{font-weight:600;font-size:17px}
-.titem{display:grid;grid-template-columns:2em minmax(0,1fr) 5.5em auto auto;gap:8px;align-items:end;padding:8px 0;border-bottom:1px solid var(--line)}
-.titem .no{color:var(--mute);padding-bottom:10px;text-align:center}
-.modal{position:fixed;inset:0;background:rgba(8,20,22,.55);display:grid;place-items:center;z-index:50;padding:16px}
+.tlinks{padding:10px 16px}
+.big{font-weight:600;font-size:16px}
+.titem{display:grid;grid-template-columns:2em minmax(0,1fr) 5em auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
+.titem .no{color:var(--mute);text-align:center;font-size:13px}
+.titem input{min-height:38px}
+.titem label.f{gap:0}
+.loct{width:100%}
+.loct td{padding:7px 8px}
+.loct input,.loct select{min-height:38px}
+
+/* ---------- modal, toast, report ---------- */
+.modal{position:fixed;inset:0;background:rgba(8,20,22,.5);display:grid;place-items:center;z-index:50;padding:16px}
 .modal[hidden]{display:none}
-.mbox{background:var(--bg);border-radius:16px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 10px 40px rgba(0,0,0,.25)}
+.mbox{background:var(--bg);border-radius:16px;max-width:720px;width:100%;max-height:92vh;overflow:auto;padding:22px;box-shadow:0 20px 50px rgba(0,0,0,.25)}
+.mbox.wide{max-width:980px}
 .mbox .big-img{width:100%;max-height:68vh;object-fit:contain;border-radius:10px;background:#000}
+.mfoot{position:sticky;bottom:-22px;background:var(--bg);margin:16px -22px -22px;padding:12px 22px;border-top:1px solid var(--line);display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.libg{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:14px}
+.libc{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;align-content:start}
+.libc:has(input:checked){border-color:var(--b2);background:var(--b2bg)}
+.libc summary{font-size:13px;color:var(--b2);cursor:pointer;font-weight:500}
+.libc ul{margin:4px 0 0;padding-inline-start:18px;font-size:13px}
 .mail{font-size:15px;line-height:1.7;min-height:300px;white-space:pre-wrap}
-.toast{position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:60;font-size:15px;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.2)}
+.toast{position:fixed;bottom:28px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 18px;border-radius:10px;z-index:60;font-size:14px;max-width:90vw;box-shadow:0 6px 24px rgba(0,0,0,.2)}
 .toast[hidden]{display:none}
-.report{max-width:900px;margin:0 auto;border:1px solid var(--line);border-radius:6px;padding:32px}
-.report .rh{border-bottom:3px solid var(--brand);padding-bottom:12px;margin-bottom:16px}
+.report{max-width:900px;margin:0 auto;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:32px;box-shadow:var(--sh)}
+.report .rh{border-bottom:3px solid var(--brand2);padding-bottom:12px;margin-bottom:16px}
 .report .org{font-weight:700;font-size:18px}
-.report h1{font-size:28px;margin-top:12px}
-.report h2{font-size:18px;margin-top:22px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.report h1{font-size:24px;margin-top:12px}
+.report h2{font-size:17px;margin-top:22px;border-bottom:1px solid var(--line);padding-bottom:4px}
+.report .tbl th{background:none;border-bottom:2px solid var(--line);padding:8px}
+.report .tbl td{padding:8px}
 .kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px 18px;font-size:15px}
 .kv div span{display:block;color:var(--mute);font-size:13px}
 .sigs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:40px;text-align:center}
 .sigs div{border-top:1px solid var(--ink);padding-top:8px;font-size:14px}
 .rphs{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
 .rphs img{width:120px;height:90px;object-fit:cover;border-radius:4px}
-@media(max-width:900px){.dgrid,.g2{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:2em minmax(0,1fr)}.item .seg{grid-column:2/-1}.det{grid-column:2/-1}}
+
+/* ---------- responsive ---------- */
+@media(max-width:1180px){.rlay{grid-template-columns:240px minmax(0,1fr)}.md{grid-template-columns:220px minmax(0,1fr)}}
+@media(max-width:1000px){.dgrid,.g2{grid-template-columns:minmax(0,1fr)}.item{grid-template-columns:2em minmax(0,1fr)}.item .seg{grid-column:2/-1}.det{grid-column:2/-1}.rhead{grid-template-columns:auto minmax(0,1fr)}.racts{grid-column:1/-1;flex-direction:row;flex-wrap:wrap}.libg{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:900px){
+body.shell{display:block}
+body.shell .top{position:static;height:auto;flex-direction:row;flex-wrap:wrap;align-items:center;gap:8px 12px;padding:10px 14px}
+body.shell .top>.instm{display:none}
+.brand small{display:none}
+.sdir{margin:0;flex:1 1 160px;order:3}
+.sdir .lb{display:none}
+.sfoot{margin:0 0 0 0;margin-inline-start:auto;padding:0;border:0;display:flex;gap:8px;align-items:center}
+.sfoot .ucard,.sfoot .inst{display:none}
+.sfoot .row{flex-wrap:nowrap}
+body.shell .nav{position:fixed;bottom:0;left:0;right:0;flex-direction:row;background:var(--brand);justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));margin:0;z-index:30;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
+body.shell .nav button{flex-direction:column;gap:2px;font-size:11px;padding:6px 8px;position:relative;flex:1;min-height:52px;text-align:center}
+body.shell .nav .bdg{position:absolute;top:2px;inset-inline-end:18%;margin:0;font-size:10px;line-height:16px;padding:0 5px}
+main{padding:18px 14px 96px}
+.toast{bottom:90px}
+.rlay,.slay,.md{grid-template-columns:minmax(0,1fr)}
+.snav{position:sticky;top:0;z-index:10;max-height:none;overflow:visible;padding:10px}
+.snav .snl{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
+.snav .snl::-webkit-scrollbar{display:none}
+.snav h3{display:none}
+.sn{grid-template-columns:auto;flex:none;width:auto;border:1px solid var(--line);padding:6px 12px;white-space:nowrap}
+.sn .bar,.sn small{display:none}
+.smenu svg{display:none}
+.mdl{border-inline-end:0;border-bottom:1px solid var(--line);flex-direction:row;flex-wrap:nowrap;overflow-x:auto;border-end-start-radius:0}
+.mdl .lh{display:none}
+.mdi{flex:none;width:auto;white-space:nowrap}
+.mdl .btn{margin:0;flex:none}
+.md{min-height:0}
+}
 @media(max-width:700px){
-.top{padding-block:8px}
-.nav{position:fixed;bottom:0;left:0;right:0;background:var(--brand);justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));margin:0;z-index:30;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
-.nav button{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px}
-.who{width:100%;flex-wrap:wrap;row-gap:6px}
-.who select{flex:1;max-width:none}
-.who:not(.lgi) [data-act=install]{display:none}
-.who.lgi{width:auto}
-.top>.instm{display:inline-flex;margin-inline-start:auto}
 .item{grid-template-columns:1.8em minmax(0,1fr)}
 .item .seg{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}
 .det{grid-column:1/-1}
 .g4,.kv{grid-template-columns:repeat(2,minmax(0,1fr))}
 .rhead{grid-template-columns:minmax(0,1fr);justify-items:center;text-align:center}
-.rhead .meta,.rhead .row{justify-content:center}
-.titem{grid-template-columns:2em minmax(0,1fr) 4.8em}
-.titem .chk,.titem .btn{grid-column:auto}
+.rhead .meta,.rhead .cnts{justify-content:center}
+.racts{justify-content:center}
+.titem{grid-template-columns:2em minmax(0,1fr) 4.6em}
 .report{padding:16px;border:0}
 .rw{grid-template-columns:minmax(0,1fr) 3.2em}
 .rw .bar{grid-column:1/-1;grid-row:2}
-.toast{bottom:96px}}
-@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 4px}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:500}.stack td:empty{display:none}}
+.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}
+.kpi .v{font-size:24px}
+.toolbar select,.toolbar input,.toolbar .srch{max-width:none;flex:1 1 100%}
+.phd .acts{width:100%}
+}
+@media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:500}.stack td:empty{display:none}}
 @media print{
 @page{size:A4;margin:12mm}
 :root{color-scheme:light}
-body{background:#fff;color:#000}
-.top,.nav,.noprint,.toast,.modal{display:none!important}
+body,body.shell{background:#fff;color:#000;display:block}
+.top,.nav,.noprint,.toast,.modal,.snav,.smenu,.pager,.tabsx,.toolbar{display:none!important}
 .ponly{display:flex!important}
 main{padding:0;max-width:none}
-.report{border:0;padding:0}
+.report{border:0;padding:0;box-shadow:none}
+.card,.kpi{box-shadow:none;break-inside:avoid}
 .card,.panel,.kpi{break-inside:avoid}
 .tbl tr{break-inside:avoid}
+.rlay{display:block}
 .fig{min-height:260px}}
 /* أزرار مرنة: لا تنضغط تحت حجم نصها، ولا تتجاوز عرض حاويتها، وإن ضاق المكان يلتف النص بين الكلمات فقط */
-.btn,.pill,.seg3 button,.nav button{flex-shrink:0;max-width:100%;min-width:0;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:none;text-wrap:balance;text-align:center;line-height:1.3}
+.btn,.pill,.seg3 button{flex-shrink:0;max-width:100%;min-width:0;white-space:normal;overflow-wrap:break-word;word-break:normal;hyphens:none;text-wrap:balance;text-align:center;line-height:1.3}
 .btn,.pill{height:auto}
-.seg3{flex-wrap:wrap;max-width:100%}
-.seg3 button{flex:1 1 auto}
 @media(prefers-reduced-motion:no-preference){.rv{transition:stroke-dasharray .6s ease}.bar i{transition:width .5s ease}}
 </style>
 <script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
@@ -301,7 +452,7 @@ const RST={draft:'مسودة',done:'مكتملة',approved:'معتمدة'};
 const ROLE={admin:'مدير النظام',auditor:'مدقق',viewer:'مشاهد',disabled:'موقوف'};
 const framed=(()=>{try{return window.self!==window.top}catch(e){return true}})();
 let D=null,IX={},SESSION=null,authMode='login';
-const ui={view:'dash',sc:{dir:'',dept:'',loc:''},rid:null,filt:'all',rf:'all',tf:{st:'active',who:''},naOpen:{},secClosed:{},stab:'struct',tpl:null,open:{},trend:[],deptOpen:{},tlOpen:false,lf:{q:'',u:'',k:'',from:'',to:''},lfN:200};
+const ui={view:'dash',sc:{dir:'',dept:'',loc:''},rid:null,filt:'all',rf:'all',tf:{st:'active',who:''},naOpen:{},secClosed:{},stab:'struct',tpl:null,open:{},trend:[],deptOpen:{},tlOpen:false,lf:{q:'',u:'',k:'',from:'',to:''},lfN:200,dtab:'weak',kAll:false,rpage:0,rq:'',tpage:0,rsec:null,sdept:null,tsec:null};
 
 /* ---------- supabase ---------- */
 const SB_URL='https://zqltlyudxsktjmlsizcl.supabase.co',SB_KEY='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InpxbHRseXVkeHNrdGptbHNpemNsIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTY5NzI0NDIsImV4cCI6MjExMjU0ODQ0Mn0.e_s_dbkCbl4L_ABp8oR6vuoQmX9_NJA6wGFXj1OyC_I';
@@ -572,8 +723,14 @@ const pTxt=p=>p==null?'—':p+'%';
 const ICON={dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"/>',rounds:'<path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="m9 13 2 2 4-4"/>',tasks:'<path d="M10 6h10M10 12h10M10 18h10"/><path d="m3 6 1.5 1.5L7 5M3 12l1.5 1.5L7 11M3 18l1.5 1.5L7 17"/>',settings:'<path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/>'};
 const logo=()=>D.org.logo?`<img class="lg" src="${esc(D.org.logo)}" alt="">`:`<svg class="lg" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="rgba(255,255,255,.16)"/><rect x="10" y="8" width="16" height="21" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="14" y="6" width="8" height="4" rx="1.5" fill="#fff"/><path d="m13.5 19 3 3 6-6" fill="none" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function dirSw(){const ds=myDirs().filter(id=>IX.dir[id]);if(!ds.length)return '';const c=curDir();return ds.length>1?`<label class="vh" for="adir">الدائرة</label><select id="adir" data-adir>${ds.map(id=>`<option value="${id}" ${id===c?'selected':''}>${esc(IX.dir[id].name)}</option>`).join('')}</select>`:`<span class="dirnm">${esc(IX.dir[c].name)}</span>`}
-function renderHdr(){const u=me();const nav=[['dash','الرئيسية'],['rounds','الجولات'],['tasks','المهام'],['settings','الإعدادات']];const cur=ui.view==='round'||ui.view==='report'?'rounds':ui.view;
-hdr.innerHTML=`<div class="brand">${logo()}<span>${esc(D.org.name)}</span></div>${isStandalone()?'':instBtn().replace('class="btn sm wbtn"','class="btn sm wbtn instm"')}<nav class="nav" aria-label="التنقل">${nav.map(([v,t])=>`<button class="${cur===v?'on':''}" data-act="go" data-v="${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[v]}</svg><span>${t}</span></button>`).join('')}</nav><div class="who">${dirSw()}<span id="syncst" class="sync s${syncState}">${['محفوظ','جارٍ الحفظ…','لم يُحفظ'][syncState]}</span><span class="me">${esc(u.name)} · ${ROLE[u.role]||''}</span>${instBtn()}<button class="btn sm wbtn" data-act="logout">خروج</button></div>`}
+function renderHdr(){const u=me();document.body.classList.add('shell');hdr.classList.add('top');const nav=[['dash','الرئيسية'],['rounds','الجولات'],['tasks','المهام'],['settings','الإعدادات']];const cur=ui.view==='round'||ui.view==='report'?'rounds':ui.view;
+const dir=curDir(),drafts=dir?D.rounds.filter(r=>r.status==='draft'&&r.aud===D.cur&&P(r.loc).dir.id===dir).length:0,lt=dir?actions(scopeRounds({dir,dept:'',loc:''})).filter(late).length:0;
+const bdg={rounds:drafts?`<span class="bdg" title="جولات مسودة لك">${drafts}</span>`:'',tasks:lt?`<span class="bdg r" title="إجراءات متأخرة">${lt}</span>`:''};
+const ds=myDirs().filter(id=>IX.dir[id]);
+hdr.innerHTML=`<div class="brand">${logo()}<span>${esc(D.org.name)}<small>${esc(D.org.unit||'نظام جولات التدقيق')}</small></span></div>
+${ds.length?`<div class="sdir"><span class="lb">الدائرة الحالية</span>${dirSw()}</div>`:''}
+<nav class="nav" aria-label="التنقل">${nav.map(([v,t])=>`<button class="${cur===v?'on':''}" data-act="go" data-v="${v}" ${cur===v?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[v]}</svg><span>${t}</span>${bdg[v]||''}</button>`).join('')}</nav>
+<div class="sfoot"><span id="syncst" class="sync s${syncState}">${['محفوظ','جارٍ الحفظ…','لم يُحفظ'][syncState]}</span><div class="ucard"><span class="av" aria-hidden="true">${esc((u.name||'?').trim().charAt(0))}</span><span>${esc(u.name)}<small>${ROLE[u.role]||''}</small></span></div><div class="row" style="gap:6px">${instBtn().replace('class="btn sm wbtn"','class="btn sm wbtn inst"')}<button class="btn sm wbtn" data-act="logout">خروج</button></div></div>`}
 
 /* ---------- shared bits ---------- */
 function scopeName(){const s=ui.sc;return s.loc?IX.loc[s.loc]?.name:s.dept?IX.dept[s.dept]?.name:IX.dir[s.dir]?.name||'—'}
@@ -602,35 +759,52 @@ let kids,key;if(sc.dept){kids=D.locs.filter(l=>l.dept===sc.dept);key='loc'}else{
 return kids.map(k=>{const sub=rs.filter(r=>P(r.loc)[key].id===k.id);const c=currentPct(sub),op=actions(sub).filter(a=>a.x.st!=='closed').length;return{name:k.name,sub:`${sub.length} جولة · ${op} ملاحظة مفتوحة`,pct:c.now,act:'drill',lvl:key,id:k.id}}).sort((a,b)=>(b.pct??-1)-(a.pct??-1))}
 function topItems(rs){const m={};for(const r of rs)for(const s of r.secs)for(const it of s.items){const x=r.res[it.id];if(!x||!x.r||x.r==='na')continue;const v=val(x.r);if(v==null)continue;const o=m[it.text]=m[it.text]||{text:it.text,sec:s.name,crit:it.crit,nc:0,ev:0,sum:0,last:''};o.ev++;o.sum+=v;if(isF(x.r)){o.nc++;if(r.date>o.last)o.last=r.date}}return Object.values(m).filter(o=>o.nc).map(o=>({...o,avg:Math.round(o.sum/o.ev*100)})).sort((a,b)=>a.avg-b.avg||b.nc-a.nc).slice(0,7)}
 function byPerson(acts){const m={};acts.forEach(a=>{const k=a.x.asg||'';const o=m[k]=m[k]||{id:k,name:IX.person[k]?.name||'غير محدد',open:0,late:0,closed:0};if(a.x.st==='closed')o.closed++;else{o.open++;if(late(a))o.late++}});return Object.values(m).sort((a,b)=>b.late-a.late||b.open-a.open)}
+/* ---------- layout helpers ---------- */
+const pageHead=(title,sub,acts,pre)=>`<div class="phd"><div>${pre||''}<h1>${title}</h1>${sub?`<p class="sub">${sub}</p>`:''}</div>${acts?`<div class="acts noprint">${acts}</div>`:''}</div>`;
+const tabsX=(items,cur,act)=>`<div class="tabsx" role="tablist">${items.map(([k,t,n,red])=>`<button class="${cur===k?'on':''}" role="tab" aria-selected="${cur===k}" data-act="${act}" data-v="${k}">${t}${n!=null?` <span class="cnt${red&&n?' r':''}">${n}</span>`:''}</button>`).join('')}</div>`;
+const PG=15;
+function pager(total,page,act){const pages=Math.max(1,Math.ceil(total/PG));if(total<=PG)return total?`<div class="pager">${total} من ${total}</div>`:'';const p=Math.min(page,pages-1),from=p*PG+1,to=Math.min(total,(p+1)*PG);
+let nums=[];for(let i=0;i<pages;i++)if(i===0||i===pages-1||Math.abs(i-p)<=1)nums.push(i);else if(nums[nums.length-1]!=='…')nums.push('…');
+return `<div class="pager noprint"><span>${from}–${to} من ${total}</span><div class="pg"><button data-act="${act}" data-v="${p-1}" ${p?'':'disabled'} aria-label="السابق">›</button>${nums.map(i=>i==='…'?'<span style="padding:6px 2px">…</span>':`<button class="${i===p?'on':''}" data-act="${act}" data-v="${i}">${i+1}</button>`).join('')}<button data-act="${act}" data-v="${p+1}" ${p<pages-1?'':'disabled'} aria-label="التالي">‹</button></div></div>`}
+const pageOf=(arr,page)=>{const pages=Math.max(1,Math.ceil(arr.length/PG)),p=Math.min(Math.max(0,page|0),pages-1);return arr.slice(p*PG,(p+1)*PG)};
+const pctB=p=>`<span class="pct ${pctC(p)}">${pTxt(p)}</span>`;
+
+/* ---------- dashboard ---------- */
 function vDash(){
 const sc=ui.sc,all=scopeRounds(sc),rs=all.filter(r=>r.status!=='draft'),nm=scopeName();
 const c=currentPct(rs),acts=actions(rs),open=acts.filter(a=>a.x.st!=='closed'),od=acts.filter(late),closed=acts.length-open.length,crit=open.filter(a=>a.it.crit&&a.x.r==='nc').length;
 const d=c.now!=null&&c.prev!=null?c.now-c.prev:null,g=grade(c.now),locsN=new Set(rs.map(r=>r.loc)).size;
-ui.trend=trend(rs);const kids=children(sc,rs),top=topItems(rs),ppl=byPerson(acts),recent=all.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,6);
+ui.trend=trend(rs);const kids=children(sc,rs),top=topItems(rs),ppl=byPerson(acts),recent=all.slice().sort((a,b)=>a.date<b.date?1:-1).slice(0,8);
 const kidT=sc.loc?'جولات هذا المكان':sc.dept?'مقارنة الأماكن':'مقارنة الأقسام';
-const finding=c.now==null?`لا توجد جولات مكتملة في ${nm} بعد`:`المطابقة في ${nm} ${c.now}%${d?`، ${d>0?'بارتفاع':'بانخفاض'} ${Math.abs(d)} ${Math.abs(d)<=10&&Math.abs(d)>2?'نقاط':'نقطة'}`:''}`;
+const finding=c.now==null?`لا توجد جولات مكتملة في ${esc(nm)} بعد`:`المطابقة في ${esc(nm)} <b class="c-${pctC(c.now)}">${c.now}%</b>، التقييم <b class="c-${g.c}">${g.t}</b>${d?`، ${d>0?'بارتفاع':'بانخفاض'} ${Math.abs(d)} ${Math.abs(d)<=10&&Math.abs(d)>2?'نقاط':'نقطة'} عن الجولات السابقة`:''}`;
 const sts={open:0,progress:0,closed:0};acts.forEach(a=>sts[a.x.st||'open']++);const T=acts.length||1;
 const sev={high:0,med:0,low:0};open.forEach(a=>sev[a.x.sev||'med']++);
-return `${crumbs()}<div class="row" style="align-items:flex-start"><div style="flex:1 1 420px"><h1>${esc(finding)}</h1><p class="sub">${c.now!=null?`التقييم العام: <b class="c-${g.c}">${g.t}</b>. محسوبة بالعلامات (مطابق 1، يحتاج تحسين 0.5، مخالف 0، ولا ينطبق خارج الحساب) من آخر جولة لكل مكان، مقارنة بالجولة التي قبلها.`:'ابدأ أول جولة لتظهر المؤشرات هنا.'}</p></div><div class="row noprint">${scopeSel()}<button class="btn sm" data-act="print">طباعة اللوحة</button></div></div>
+const KN=8,kShow=ui.kAll?kids:kids.slice(0,KN);
+const tab=ui.dtab||'weak';
+const tabBody=tab==='weak'?(top.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>البند</th><th class="num">متوسط العلامة</th><th class="num">مرات الملاحظة</th><th>آخر مرة</th></tr></thead><tbody>${top.map(o=>`<tr><td>${esc(o.text)}${o.crit?'<span class="tag crit">حرج</span>':''}${o.nc>1&&sc.loc?'<span class="tag">متكررة</span>':''}<div class="mute sm-t">${esc(o.sec)}</div></td><td class="num">${pctB(o.avg)}</td><td class="num">${o.nc} من ${o.ev}</td><td class="nw">${fd(o.last)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">لا توجد مخالفات مسجلة</p>')
+:tab==='follow'?`<div style="padding:16px 20px 4px"><div class="stk" aria-hidden="true"><i style="width:${sts.closed/T*100}%;background:var(--ok)"></i><i style="width:${sts.progress/T*100}%;background:var(--b2)"></i><i style="width:${sts.open/T*100}%;background:var(--warn)"></i></div>
+<div class="leg"><span><b style="background:var(--ok)"></b>مغلقة ${sts.closed}</span><span><b style="background:var(--b2)"></b>قيد التنفيذ ${sts.progress}</span><span><b style="background:var(--warn)"></b>مفتوحة ${sts.open}</span><span class="mute">خطورة المفتوحة: عالية ${sev.high} · متوسطة ${sev.med} · منخفضة ${sev.low}</span></div></div>
+<div class="scroll mt"><table class="tbl stack"><thead><tr><th>المكلّف</th><th class="num">مفتوحة</th><th class="num">متأخرة</th><th class="num">مغلقة</th></tr></thead><tbody>${ppl.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.open}</td><td class="num ${p.late?'c-nc':''}"><b>${p.late}</b></td><td class="num">${p.closed}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">لا توجد إجراءات</td></tr>'}</tbody></table></div>`
+:roundsTable(recent);
+return `${pageHead('لوحة المؤشرات',finding,`${scopeSel()}<button class="btn" data-act="print">طباعة</button>`,crumbs())}
 <div class="kpis">
-<div class="kpi"><div class="k">نسبة المطابقة الحالية</div><div class="v c-${pctC(c.now)}">${pTxt(c.now)}</div><div class="d">${d==null?'لا توجد جولة سابقة للمقارنة':`${d>0?'▲':d<0?'▼':'='} ${Math.abs(d)} عن الجولات السابقة`}</div></div>
-<div class="kpi"><div class="k">الجولات المكتملة</div><div class="v">${rs.length}</div><div class="d">في ${locsN} ${locsN>2&&locsN<11?'أماكن':'مكان'}${all.length>rs.length?` · ${all.length-rs.length} مسودة`:''}</div></div>
-<div class="kpi"><div class="k">ملاحظات مفتوحة</div><div class="v ${open.length?'c-warn':''}">${open.length}</div><div class="d">${crit?`<b class="c-nc">${crit} حرجة</b>`:'لا توجد مخالفات حرجة مفتوحة'}</div></div>
-<div class="kpi"><div class="k">إجراءات متأخرة</div><div class="v ${od.length?'c-nc':''}">${od.length}</div><div class="d">تجاوزت موعد التصحيح</div></div>
-<div class="kpi"><div class="k">نسبة إغلاق الملاحظات</div><div class="v">${acts.length?Math.round(closed/acts.length*100)+'%':'—'}</div><div class="d">${closed} من ${acts.length} ملاحظة</div></div></div>
-<div class="dgrid"><section class="card"><h2>تطور نسبة المطابقة شهريًا</h2><div class="fig"><svg id="trend" role="img" aria-label="منحنى نسبة المطابقة خلال آخر سبعة أشهر"></svg></div></section>
-<section class="card"><h2>${kidT}</h2><div class="rows">${kids.map(k=>`<button class="rw" data-act="${k.act}" data-lvl="${k.lvl||''}" data-id="${k.id}"><span class="nm">${esc(k.name)}<small>${esc(k.sub)}</small></span>${bar(k.pct)}<span class="pc c-${pctC(k.pct)}">${pTxt(k.pct)}</span></button>`).join('')||'<p class="empty">لا توجد بيانات</p>'}</div></section></div>
-<div class="g2"><section class="card"><h2>${sc.loc?'المخالفات المتكررة في هذا المكان':'أضعف البنود'}</h2>${top.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>البند</th><th class="num">متوسط العلامة</th><th class="num">مرات الملاحظة</th><th>آخر مرة</th></tr></thead><tbody>${top.map(o=>`<tr><td>${esc(o.text)}${o.crit?'<span class="tag crit">حرج</span>':''}${o.nc>1&&sc.loc?'<span class="tag">متكررة</span>':''}<div class="mute" style="font-size:13px">${esc(o.sec)}</div></td><td class="num c-${pctC(o.avg)}"><b>${o.avg}%</b></td><td class="num">${o.nc} من ${o.ev}</td><td class="nw">${fd(o.last)}</td></tr>`).join('')}</tbody></table></div>`:'<p class="empty">لا توجد مخالفات</p>'}</section>
-<section class="card"><h2>متابعة الإجراءات التصحيحية</h2><div class="stk" aria-hidden="true"><i style="width:${sts.closed/T*100}%;background:var(--ok)"></i><i style="width:${sts.progress/T*100}%;background:var(--b2)"></i><i style="width:${sts.open/T*100}%;background:var(--warn)"></i></div>
-<div class="leg"><span><b style="background:var(--ok)"></b>مغلقة ${sts.closed}</span><span><b style="background:var(--b2)"></b>قيد التنفيذ ${sts.progress}</span><span><b style="background:var(--warn)"></b>مفتوحة ${sts.open}</span><span class="mute">خطورة المفتوحة: عالية ${sev.high} · متوسطة ${sev.med} · منخفضة ${sev.low}</span></div>
-<div class="scroll mt"><table class="tbl stack"><thead><tr><th>المكلّف</th><th class="num">مفتوحة</th><th class="num">متأخرة</th><th class="num">مغلقة</th></tr></thead><tbody>${ppl.map(p=>`<tr><td>${esc(p.name)}</td><td class="num">${p.open}</td><td class="num ${p.late?'c-nc':''}">${p.late}</td><td class="num">${p.closed}</td></tr>`).join('')||'<tr><td colspan="4" class="empty">لا توجد إجراءات</td></tr>'}</tbody></table></div></section></div>
-<section class="card mt"><div class="row"><h2 style="margin:0">آخر الجولات</h2><span class="sp"></span><button class="lnk noprint" data-act="go" data-v="rounds">كل الجولات</button></div>${roundsTable(recent)}</section>`}
+<div class="kpi ${pctC(c.now)}"><div class="k">نسبة المطابقة الحالية</div><div class="v c-${pctC(c.now)}">${pTxt(c.now)}</div><div class="d">${d==null?'لا توجد جولة سابقة للمقارنة':`${d>0?'▲':d<0?'▼':'='} ${Math.abs(d)} عن الجولات السابقة`}</div></div>
+<div class="kpi br"><div class="k">الجولات المكتملة</div><div class="v">${rs.length}</div><div class="d">في ${locsN} ${locsN>2&&locsN<11?'أماكن':'مكان'}${all.length>rs.length?` · ${all.length-rs.length} مسودة`:''}</div></div>
+<div class="kpi ${open.length?'warn':''}"><div class="k">ملاحظات مفتوحة</div><div class="v ${open.length?'c-warn':''}">${open.length}</div><div class="d">${crit?`<b class="c-nc">${crit} حرجة</b>`:'لا توجد مخالفات حرجة مفتوحة'}</div></div>
+<div class="kpi ${od.length?'nc':''}"><div class="k">إجراءات متأخرة</div><div class="v ${od.length?'c-nc':''}">${od.length}</div><div class="d">تجاوزت موعد التصحيح</div></div>
+<div class="kpi ok"><div class="k">نسبة إغلاق الملاحظات</div><div class="v">${acts.length?Math.round(closed/acts.length*100)+'%':'—'}</div><div class="d">${closed} من ${acts.length} ملاحظة</div></div></div>
+<div class="dgrid"><section class="card"><div class="ch"><h2>تطور نسبة المطابقة</h2><span class="sp"></span><span class="mute sm-t">آخر 7 أشهر</span></div><div class="fig"><svg id="trend" role="img" aria-label="منحنى نسبة المطابقة خلال آخر سبعة أشهر"></svg></div></section>
+<section class="card"><div class="ch"><h2>${kidT}</h2><span class="sp"></span><span class="mute sm-t">${kids.length}</span></div><div class="rows">${kShow.map(k=>`<button class="rw" data-act="${k.act}" data-lvl="${k.lvl||''}" data-id="${k.id}"><span class="nm">${esc(k.name)}<small>${esc(k.sub)}</small></span>${bar(k.pct)}<span class="pc c-${pctC(k.pct)}">${pTxt(k.pct)}</span></button>`).join('')||'<p class="empty">لا توجد بيانات</p>'}</div>${kids.length>KN?`<button class="lnk noprint" data-act="kall">${ui.kAll?'عرض أقل':`عرض الكل (${kids.length})`}</button>`:''}</section></div>
+<section class="card np mt">${tabsX([['weak',sc.loc?'المخالفات المتكررة':'أضعف البنود',top.length],['follow','متابعة الإجراءات',open.length],['recent','آخر الجولات',null]],tab,'dtab')}${tabBody}${tab==='recent'?`<div class="pager noprint"><span class="sp"></span><button class="lnk" data-act="go" data-v="rounds">كل الجولات ‹</button></div>`:''}</section>
+<p class="info">النسبة محسوبة بالعلامات (${esc(lvT('ok'))} 1، ${esc(lvT('p50'))} ${fmtV(val('p50'))}، ${esc(lvT('nc'))} 0، ولا ينطبق خارج الحساب) من آخر جولة لكل مكان، مقارنة بالجولة التي قبلها.</p>`}
 
 /* ---------- rounds list ---------- */
-function roundsTable(rs){if(!rs.length)return '<p class="empty">لا توجد جولات ضمن هذا النطاق</p>';return `<div class="scroll"><table class="tbl stack"><thead><tr><th>رقم</th><th>التاريخ</th><th>المكان</th><th>القائمة</th><th>المدقق</th><th class="num">المطابقة</th><th class="num">ملاحظات</th><th>الحالة</th></tr></thead><tbody>${rs.map(r=>{const p=P(r.loc),s=score(r);return `<tr class="click" data-act="open-round" data-id="${r.id}"><td class="nw"><button class="lnk" data-act="open-round" data-id="${r.id}">${esc(r.no)}</button></td><td class="nw">${fd(r.date)}</td><td>${esc(p.loc.name)}<div class="mute" style="font-size:13px">${esc(p.dept.name)} · ${esc(p.dir.name)}</div></td><td>${esc(r.tplName)}</td><td>${esc(IX.user[r.aud]?.name||'')}</td><td class="num c-${pctC(s.pct)}"><b>${pTxt(s.pct)}</b></td><td class="num">${s.f}</td><td>${chip(r.status,RST[r.status])}</td></tr>`}).join('')}</tbody></table></div>`}
-function vRounds(){let rs=scopeRounds(ui.sc);if(ui.rf!=='all')rs=rs.filter(r=>r.status===ui.rf);rs.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);const canNew=!!ui.dir&&canAudit(ui.dir);
-return `<div class="row"><div style="flex:1 1 300px"><h1>الجولات</h1><p class="sub">${rs.length} جولة ضمن صلاحياتك${isViewer()?' · صلاحية مشاهدة فقط':''}</p></div>${canNew?'<button class="btn pri" data-act="newround">+ جولة جديدة</button>':''}</div>
-<div class="row" style="margin-bottom:12px">${scopeSel()}<label class="vh" for="rf">الحالة</label><select id="rf" data-rf style="width:auto;flex:0 1 160px"><option value="all">كل الحالات</option>${Object.entries(RST).map(([k,v])=>`<option value="${k}" ${ui.rf===k?'selected':''}>${v}</option>`).join('')}</select></div>${roundsTable(rs)}`}
+function roundsTable(rs){if(!rs.length)return '<p class="empty">لا توجد جولات ضمن هذا النطاق</p>';return `<div class="scroll"><table class="tbl stack"><thead><tr><th>رقم</th><th>التاريخ</th><th>المكان</th><th>القائمة</th><th>المدقق</th><th class="num">المطابقة</th><th class="num">ملاحظات</th><th>الحالة</th></tr></thead><tbody>${rs.map(r=>{const p=P(r.loc),s=score(r);return `<tr class="click" data-act="open-round" data-id="${r.id}"><td class="nw"><button class="lnk" data-act="open-round" data-id="${r.id}">${esc(r.no)}</button></td><td class="nw">${fd(r.date)}</td><td class="cell2">${esc(p.loc.name)}<small>${esc(p.dept.name)}</small></td><td>${esc(r.tplName)}</td><td>${esc(IX.user[r.aud]?.name||'')}</td><td class="num">${pctB(s.pct)}</td><td class="num">${s.f}</td><td>${chip(r.status,RST[r.status])}</td></tr>`}).join('')}</tbody></table></div>`}
+function vRounds(){const base=scopeRounds(ui.sc),q=(ui.rq||'').trim();let rs=q?base.filter(r=>{const p=P(r.loc);return [r.no,p.loc.name,p.dept.name,r.tplName,IX.user[r.aud]?.name||''].some(s=>String(s).includes(q))}):base;
+const cnt=k=>k==='all'?rs.length:rs.filter(r=>r.status===k).length;const tabs=[['all','الكل',cnt('all')],...Object.entries(RST).map(([k,v])=>[k,v,cnt(k)])];
+if(ui.rf!=='all')rs=rs.filter(r=>r.status===ui.rf);rs.sort((a,b)=>a.date<b.date?1:a.date>b.date?-1:0);const canNew=!!ui.dir&&canAudit(ui.dir);
+return `${pageHead('الجولات',`${base.length} جولة في ${esc(IX.dir[ui.dir]?.name||'')}${isViewer()?' · صلاحية مشاهدة فقط':''}`,canNew?'<button class="btn pri" data-act="newround">+ جولة جديدة</button>':'')}
+<section class="card np">${tabsX(tabs,ui.rf,'rftab')}<div class="toolbar"><label class="vh" for="rq">بحث</label><input id="rq" class="srch" type="search" data-rq value="${esc(ui.rq||'')}" placeholder="بحث برقم الجولة أو المكان أو المدقق…">${scopeSel()}</div>${roundsTable(pageOf(rs,ui.rpage))}${pager(rs.length,ui.rpage|0,'rpage')}</section>`}
 
 /* ---------- round ---------- */
 function detail(r,it,x,ed){const nc=isF(x.r),tm=canTasks(r)&&r.status!=='draft',k=it.id,dis=ed?'':'disabled';
@@ -646,21 +820,24 @@ return `<div class="item ${st}" id="it-${it.id}"><div class="no">${n}</div><div 
 function vRound(){const r=curR();if(!r||!canSee(P(r.loc).dir.id)){ui.view='rounds';return vRounds()}
 const p=P(r.loc),s=score(r),g=grade2(s),ed=canEditRound(r),done=s.all-s.pend,C=2*Math.PI*52,dash=(s.pct??0)/100*C;
 const why=ed?'':r.status!=='draft'?`الجولة ${RST[r.status]} ومقفلة للتعديل${isAdmin()?'، ويمكنك إعادة فتحها':''}.`:isViewer()?'لديك صلاحية مشاهدة فقط.':!canAudit(p.dir.id)?'هذه الدائرة خارج صلاحيات التدقيق لديك.':'هذه الجولة لمدقق آخر.';
-let n=0;const f=ui.filt;
-const secs=r.secs.map(sec=>{const ss=secScore(r,sec);let rows='',naRows='',naN=0;sec.items.forEach(it=>{n++;const st=(r.res[it.id]||{}).r||'';if(st==='na'){if(f==='all'){naN++;naRows+=itemRow(r,it,n,ed)}return}if(f==='nc'&&!isF(st))return;if(f==='pend'&&st)return;rows+=itemRow(r,it,n,ed)});if(!rows&&!naN&&f!=='all')return '';
+const f=ui.filt;let cur=r.secs.find(x=>x.id===ui.rsec)||r.secs[0];if(cur)ui.rsec=cur.id;
+const nums={};let n=0;r.secs.forEach(sec=>sec.items.forEach(it=>nums[it.id]=++n));
+const secCard=(sec,solo)=>{const ss=secScore(r,sec);let rows='',naRows='',naN=0;sec.items.forEach(it=>{const st=(r.res[it.id]||{}).r||'';if(st==='na'){if(f==='all'){naN++;naRows+=itemRow(r,it,nums[it.id],ed)}return}if(f==='nc'&&!isF(st))return;if(f==='pend'&&st)return;rows+=itemRow(r,it,nums[it.id],ed)});if(!rows&&!naN&&!solo)return '';
 const naG=naN?`<details class="nagrp" data-sec="${sec.id}"${ui.naOpen[sec.id]?' open':''}><summary>بنود لا تنطبق (${naN}) <span class="mute">خارج الحساب، اضغط للعرض</span></summary>${naRows}</details>`:'';
-const dn=sec.items.filter(it=>(r.res[it.id]||{}).r).length,cl=f==='all'&&ui.secClosed[sec.id];
-return `<section class="sec${cl?' closed':''}"><button class="sech" data-act="sectog" data-sec="${sec.id}" aria-expanded="${!cl}"><svg class="chev" viewBox="0 0 24 24" aria-hidden="true"><path d="m6 9 6 6 6-6" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="st">${esc(sec.name)}</span><span class="si">${dn} من ${sec.items.length}${ss.nc?` · <span class="c-nc">${ss.nc} ملاحظة</span>`:''}</span><span class="sp"></span>${bar(ss.pct)}<b class="c-${pctC(ss.pct)} nw">${pTxt(ss.pct)}</b></button><div class="secb">${rows}${naG}${ed&&f==='all'?`<button class="lnk" data-act="additem" data-sec="${sec.id}">+ إضافة بند لهذا المحور في هذه الجولة</button>`:''}</div></section>`}).join('');
-const allCl=r.secs.every(x=>ui.secClosed[x.id]);
+const dn=sec.items.filter(it=>(r.res[it.id]||{}).r).length,i=r.secs.indexOf(sec),prev=r.secs[i-1],next=r.secs[i+1];
+return `<section class="card sec" id="sec-${sec.id}"><div class="sech"><span class="st">${esc(sec.name)}</span><span class="si">${dn} من ${sec.items.length} مقيّم${ss.nc?` · <span class="c-nc">${ss.nc} ملاحظة</span>`:''}</span><span class="sp"></span>${bar(ss.pct)}<b class="c-${pctC(ss.pct)} nw">${pTxt(ss.pct)}</b></div><div class="secb">${rows||(solo?'<p class="empty">لا توجد بنود</p>':'')}${naG}</div>
+${solo?`<div class="secf noprint">${ed?`<button class="lnk" data-act="additem" data-sec="${sec.id}">+ إضافة بند لهذا المحور</button>`:''}<span class="sp"></span>${prev?`<button class="btn sm" data-act="rsec" data-id="${prev.id}" data-top="1">› ${esc(prev.name)}</button>`:''}${next?`<button class="btn sm pri" data-act="rsec" data-id="${next.id}" data-top="1">المحور التالي: ${esc(next.name)} ‹</button>`:''}</div>`:''}</section>`};
+const body=f==='all'?(cur?secCard(cur,true):''):r.secs.map(x=>secCard(x,false)).join('')||`<div class="card"><p class="empty">${f==='nc'?'لا توجد ملاحظات في هذه الجولة':'كل البنود مقيّمة'}</p></div>`;
 const hist=D.log.filter(l=>l.ref===r.id);
+const snav=`<aside class="card snav noprint"><div class="seg3" role="group" aria-label="تصفية البنود">${[['all','المحاور'],['nc',`الملاحظات ${s.f}`],['pend',`غير المقيّمة ${s.pend}`]].map(([v,t])=>`<button class="${f===v?'on':''}" data-act="filt" data-v="${v}">${t}</button>`).join('')}</div><h3>محاور القائمة (${r.secs.length})</h3><div class="snl">${r.secs.map(sec=>{const ss=secScore(r,sec),dn=sec.items.filter(it=>(r.res[it.id]||{}).r).length,full=dn===sec.items.length;return `<button class="sn ${f==='all'&&cur===sec?'on':''}" data-act="rsec" data-id="${sec.id}"><span class="snn">${esc(sec.name)}</span><small>${full?'<span class="ck">✓</span> ':''}${dn}/${sec.items.length}${ss.pct!=null?` · ${ss.pct}%`:''}</small>${bar(sec.items.length?dn/sec.items.length*100:0,full?'ok':'pr')}</button>`}).join('')}</div></aside>`;
 return `<div class="noprint crumbs"><button data-act="go" data-v="rounds">الجولات</button><span>‹</span><span>${esc(r.no)}</span></div>
-<div class="rhead"><svg viewBox="0 0 120 120" class="ring" role="img" aria-label="نسبة المطابقة ${pTxt(s.pct)}"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rv ${pctC(s.pct)}" stroke-dasharray="${dash} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="64" text-anchor="middle" class="rp">${pTxt(s.pct)}</text><text x="60" y="86" text-anchor="middle" class="rg">${g.t}</text></svg>
-<div><h1>${esc(p.loc.name)}</h1><div class="meta"><span>${esc(p.dept.name)} · ${esc(p.dir.name)}</span><span>التاريخ <b>${fd(r.date)}</b></span><span>المدقق <b>${esc(IX.user[r.aud]?.name||'')}</b></span><span>القائمة <b>${esc(r.tplName)}</b></span><span>${chip(r.status,RST[r.status])}</span></div>
-<div class="meta mt"><span class="c-ok">${esc(lvT('ok'))} <b class="c-ok">${s.ok}</b></span><span class="c-warn">${esc(lvT('p50'))} <b class="c-warn">${s.part}</b></span><span class="c-nc">${esc(lvT('nc'))} <b class="c-nc">${s.nc}</b></span><span>لا ينطبق <b>${s.na}</b></span>${s.pend?`<span class="c-warn">غير مقيّم <b class="c-warn">${s.pend}</b></span>`:''}${s.crit?`<span class="c-nc">مخالفات حرجة <b class="c-nc">${s.crit}</b></span>`:''}${g.why?`<span class="mute">${g.why}</span>`:''}</div>
-<div class="row mt noprint"><button class="btn" data-act="report">التقرير والطباعة</button>${!isViewer()?`<button class="btn" data-act="email" ${s.f?'':'disabled'}>نص بريد الملاحظات</button>`:''}${ed?'<button class="btn pri" data-act="finish">إنهاء الجولة</button>':''}${isAdmin()&&r.status==='done'?'<button class="btn pri" data-act="approve">اعتماد وقفل</button>':''}${isAdmin()&&r.status!=='draft'?'<button class="btn" data-act="reopen">إعادة فتح</button>':''}${isAdmin()||ed?'<button class="btn dan" data-act="delround">حذف</button>':''}</div>${why?`<p class="mute mt">${why}</p>`:''}</div></div>
-<div class="rbar"><b class="c-${pctC(s.pct)}" style="font-size:18px">${pTxt(s.pct)}</b><div class="prog" aria-hidden="true"><i style="width:${s.all?done/s.all*100:0}%"></i></div><span>${done} من ${s.all} بند</span><div class="seg3" role="group" aria-label="تصفية البنود">${[['all','الكل'],['nc',`الملاحظات ${s.f}`],['pend',`غير المقيّمة ${s.pend}`]].map(([v,t])=>`<button class="${f===v?'on':''}" data-act="filt" data-v="${v}">${t}</button>`).join('')}</div>${f==='all'?`<button class="btn sm" data-act="secall" data-v="${allCl?'open':'close'}">${allCl?'فتح كل المحاور':'طي كل المحاور'}</button>`:''}</div>
-${secs||'<p class="empty">لا توجد بنود في هذا التصفية</p>'}
-<details class="mt card"><summary><b>سجل هذه الجولة</b> <span class="mute">(${hist.length})</span></summary>${hist.length?`<table class="tbl mt"><tbody>${hist.map(l=>`<tr><td class="nw">${esc(l.at)}</td><td>${esc(l.u)}</td><td>${esc(l.t)}</td></tr>`).join('')}</tbody></table>`:'<p class="mute mt">لا توجد أحداث مسجلة.</p>'}</details>`}
+<section class="card"><div class="rhead"><svg viewBox="0 0 120 120" class="ring" role="img" aria-label="نسبة المطابقة ${pTxt(s.pct)}"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rv ${pctC(s.pct)}" stroke-dasharray="${dash} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="64" text-anchor="middle" class="rp">${pTxt(s.pct)}</text><text x="60" y="86" text-anchor="middle" class="rg">${g.t}</text></svg>
+<div><div class="row" style="gap:8px"><h1 style="margin:0">${esc(p.loc.name)}</h1>${chip(r.status,RST[r.status])}</div><div class="meta mt" style="margin-top:6px"><span>${esc(p.dept.name)}</span><span>التاريخ <b>${fd(r.date)}</b></span><span>المدقق <b>${esc(IX.user[r.aud]?.name||'')}</b></span><span>القائمة <b>${esc(r.tplName)}</b></span><span>رقم <b>${esc(r.no)}</b></span></div>
+<div class="cnts"><span class="c-ok">${esc(lvT('ok'))}<b>${s.ok}</b></span><span class="c-warn">${esc(lvT('p50'))}<b>${s.part}</b></span><span class="c-nc">${esc(lvT('nc'))}<b>${s.nc}</b></span><span>لا ينطبق<b>${s.na}</b></span>${s.crit?`<span class="c-nc">مخالفات حرجة<b>${s.crit}</b></span>`:''}${g.why?`<span class="mute">${g.why}</span>`:''}</div>${why?`<p class="mute sm-t mt" style="margin-bottom:0">${why}</p>`:''}</div>
+<div class="racts noprint">${ed?'<button class="btn pri" data-act="finish">إنهاء الجولة</button>':''}${isAdmin()&&r.status==='done'?'<button class="btn pri" data-act="approve">اعتماد وقفل</button>':''}<button class="btn" data-act="report">التقرير والطباعة</button>${!isViewer()?`<button class="btn" data-act="email" ${s.f?'':'disabled'}>نص بريد الملاحظات</button>`:''}${isAdmin()&&r.status!=='draft'?'<button class="btn" data-act="reopen">إعادة فتح</button>':''}${isAdmin()||ed?'<button class="btn ghost dan" data-act="delround">حذف الجولة</button>':''}</div></div>
+<div class="rprog"><span>التقدم</span><div class="prog" aria-hidden="true"><i style="width:${s.all?done/s.all*100:0}%"></i></div><span><b>${done}</b> من ${s.all} بند${s.pend?` · <span class="c-warn">${s.pend} غير مقيّم</span>`:''}</span></div></section>
+<div class="rlay">${snav}<div>${body}
+<details class="card mt"><summary><b>سجل هذه الجولة</b> <span class="mute">(${hist.length})</span></summary>${hist.length?`<table class="tbl mt"><tbody>${hist.map(l=>`<tr><td class="nw">${esc(l.at)}</td><td>${esc(l.u)}</td><td>${esc(l.t)}</td></tr>`).join('')}</tbody></table>`:'<p class="mute mt">لا توجد أحداث مسجلة.</p>'}</details></div></div>`}
 
 /* ---------- report ---------- */
 function vReport(){const r=curR();if(!r){ui.view='rounds';return vRounds()}const p=P(r.loc),s=score(r),g=grade2(s);
@@ -677,33 +854,46 @@ return `<div class="row noprint" style="margin-bottom:14px"><button class="btn" 
 <p class="mute mt" style="font-size:13px">صدر من نظام جولات التدقيق بتاريخ ${fd(today())}.</p></article>`}
 
 /* ---------- tasks ---------- */
-function vTasks(){const rs=scopeRounds(ui.sc);let a=actions(rs);const allA=a;const tf=ui.tf;
-if(tf.st==='active')a=a.filter(x=>x.x.st!=='closed');else if(tf.st==='late')a=a.filter(late);else if(tf.st!=='all')a=a.filter(x=>(x.x.st||'open')===tf.st);
-if(tf.who)a=a.filter(x=>(x.x.asg||'')===tf.who);a.sort((p,q)=>(p.x.due||'9')<(q.x.due||'9')?-1:1);
-const ppl=byPerson(allA).filter(p=>p.open);
-return `<div class="row"><div style="flex:1 1 300px"><h1>المهام والإجراءات التصحيحية</h1><p class="sub">${a.length} إجراء في هذا العرض · ${allA.filter(late).length} متأخر في النطاق</p></div></div>
-<div class="row" style="margin-bottom:12px">${scopeSel()}<label class="vh" for="tf-st">الحالة</label><select id="tf-st" data-tf="st" style="width:auto;flex:0 1 170px">${[['active','غير المغلقة'],['late','المتأخرة'],['open','مفتوحة'],['progress','قيد التنفيذ'],['closed','مغلقة'],['all','الكل']].map(([k,v])=>`<option value="${k}" ${tf.st===k?'selected':''}>${v}</option>`).join('')}</select><label class="vh" for="tf-who">المكلّف</label><select id="tf-who" data-tf="who" style="width:auto;flex:0 1 190px"><option value="">كل المكلّفين</option>${dirPeople(ui.dir).map(p=>`<option value="${p.id}" ${tf.who===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
-${ppl.length&&!isViewer()?`<div class="panel" style="margin-bottom:14px"><h3>تذكير المكلّفين بالبريد</h3><div class="row">${ppl.map(p=>`<button class="btn sm" data-act="remind" data-id="${p.id}" ${p.id?'':'disabled'}>${esc(p.name)} · ${p.open} مفتوحة${p.late?` · <span class="c-nc">${p.late} متأخرة</span>`:''}</button>`).join('')}</div></div>`:''}
-${a.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>المخالفة</th><th>المكان</th><th>الخطورة</th><th>المكلّف</th><th>الموعد</th><th>الحالة</th></tr></thead><tbody>${a.map(o=>{const p=P(o.r.loc),can=canTasks(o.r);return `<tr><td><b>${esc(o.it.text)}</b>${o.it.crit?'<span class="tag crit">حرج</span>':''}<span class="tag c-${o.x.r}">${esc(lvT(o.x.r))} ${fmtV(val(o.x.r))}</span><div class="mute" style="font-size:14px">${esc(o.x.note||'')}</div></td><td>${esc(p.loc.name)}<div><button class="lnk" data-act="open-round" data-id="${o.r.id}">جولة ${esc(o.r.no)}</button></div></td><td>${chip(o.x.sev,SEV[o.x.sev]||'—')}</td><td>${esc(IX.person[o.x.asg]?.name||'غير محدد')}</td><td class="nw">${fd(o.x.due)}${late(o)?' '+chip('late','متأخرة'):''}</td><td>${can?`<label class="vh" for="ts-${o.r.id}-${o.it.id}">الحالة</label><select id="ts-${o.r.id}-${o.it.id}" data-tst="${o.r.id}" data-it="${o.it.id}" style="min-width:130px">${Object.entries(AST).map(([k,v])=>`<option value="${k}" ${(o.x.st||'open')===k?'selected':''}>${v}</option>`).join('')}</select>`:chip(o.x.st||'open',AST[o.x.st||'open'])}</td></tr>`}).join('')}</tbody></table></div>`:'<p class="empty">لا توجد إجراءات بهذه التصفية</p>'}`}
+function vTasks(){const rs=scopeRounds(ui.sc);const allA=actions(rs).filter(x=>!ui.tf.who||(x.x.asg||'')===ui.tf.who);const tf=ui.tf;
+const fl={active:x=>x.x.st!=='closed',late:late,open:x=>(x.x.st||'open')==='open',progress:x=>x.x.st==='progress',closed:x=>x.x.st==='closed',all:()=>true};
+let a=allA.filter(fl[tf.st]||fl.active);a.sort((p,q)=>(p.x.due||'9')<(q.x.due||'9')?-1:1);
+const ppl=byPerson(actions(rs)).filter(p=>p.open);
+const tabs=[['active','غير المغلقة'],['late','المتأخرة'],['open','مفتوحة'],['progress','قيد التنفيذ'],['closed','مغلقة'],['all','الكل']].map(([k,t])=>[k,t,allA.filter(fl[k]).length,k==='late']);
+return `${pageHead('المهام والإجراءات التصحيحية',`${allA.filter(fl.active).length} إجراء غير مغلق · ${allA.filter(late).length} متأخر`,ppl.length&&!isViewer()?'<button class="btn" data-act="remindall">تذكير المكلّفين بالبريد</button>':'')}
+<section class="card np">${tabsX(tabs,tf.st,'tftab')}<div class="toolbar">${scopeSel()}<label class="vh" for="tf-who">المكلّف</label><select id="tf-who" data-tf="who"><option value="">كل المكلّفين</option>${dirPeople(ui.dir).map(p=>`<option value="${p.id}" ${tf.who===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></div>
+${a.length?`<div class="scroll"><table class="tbl stack"><thead><tr><th>المخالفة</th><th>المكان</th><th>الخطورة</th><th>المكلّف</th><th>الموعد</th><th>الحالة</th></tr></thead><tbody>${pageOf(a,ui.tpage).map(o=>{const p=P(o.r.loc),can=canTasks(o.r);return `<tr><td><b>${esc(o.it.text)}</b>${o.it.crit?'<span class="tag crit">حرج</span>':''}<span class="tag c-${o.x.r}">${esc(lvT(o.x.r))}</span>${o.x.note?`<div class="mute sm-t">${esc(o.x.note)}</div>`:''}</td><td class="cell2">${esc(p.loc.name)}<small><button class="lnk" style="min-height:0;padding:0" data-act="open-round" data-id="${o.r.id}">جولة ${esc(o.r.no)}</button></small></td><td>${chip(o.x.sev,SEV[o.x.sev]||'—')}</td><td class="nw">${esc(IX.person[o.x.asg]?.name||'غير محدد')}</td><td class="nw">${fd(o.x.due)}${late(o)?' '+chip('late','متأخرة'):''}</td><td>${can?`<label class="vh" for="ts-${o.r.id}-${o.it.id}">الحالة</label><select id="ts-${o.r.id}-${o.it.id}" data-tst="${o.r.id}" data-it="${o.it.id}" style="min-width:130px">${Object.entries(AST).map(([k,v])=>`<option value="${k}" ${(o.x.st||'open')===k?'selected':''}>${v}</option>`).join('')}</select>`:chip(o.x.st||'open',AST[o.x.st||'open'])}</td></tr>`}).join('')}</tbody></table></div>${pager(a.length,ui.tpage|0,'tpage')}`:'<p class="empty">لا توجد إجراءات بهذه التصفية</p>'}</section>`}
+function remindModal(){const ppl=byPerson(actions(scopeRounds(ui.sc))).filter(p=>p.open);
+return `<div class="row"><h2 style="margin:0">تذكير المكلّفين بالبريد</h2><span class="sp"></span><button class="btn sm" data-act="mclose">إغلاق</button></div><p class="mute sm-t mt">اختر الشخص لتجهيز رسالة تذكير بكل إجراءاته غير المغلقة.</p><div class="grid" style="gap:8px">${ppl.map(p=>`<button class="mdi" style="border-color:var(--line)" data-act="remind" data-id="${p.id}" ${p.id?'':'disabled'}><b>${esc(p.name)}</b><small>${p.open} مفتوحة${p.late?` · <span class="c-nc">${p.late} متأخرة</span>`:''}</small></button>`).join('')}</div>`}
 
 /* ---------- settings ---------- */
-function sStruct(){return `<p class="sub">هيكل الدائرة المختارة: الأقسام ثم الأماكن. لكل مكان مسؤول يُكلَّف تلقائيًا بمخالفاته ويمكن تغييره في كل بند. للتبديل بين الدوائر استخدم قائمة الدائرة أعلى الصفحة.</p>${D.dirs.filter(d=>d.id===ui.dir).map(d=>`<div class="card tree"><div class="row"><label class="vh" for="rn-${d.id}">اسم الدائرة</label><input id="rn-${d.id}" class="big" value="${esc(d.name)}" data-ren="dir" data-id="${d.id}"><button class="btn sm dan" data-act="del" data-k="dir" data-id="${d.id}">حذف</button></div>
-${D.depts.filter(x=>x.dir===d.id).map(dp=>`<details class="dept" data-dept="${dp.id}"${ui.deptOpen[dp.id]?' open':''}><summary><b>${esc(dp.name)}</b> <span class="mute">(${(n=>n===0?'لا توجد أماكن':n===1?'مكان واحد':n===2?'مكانان':n<=10?n+' أماكن':n+' مكانًا')(D.locs.filter(l=>l.dept===dp.id).length)})</span></summary><div class="row" style="margin-top:8px"><label class="vh" for="rn-${dp.id}">اسم القسم</label><input id="rn-${dp.id}" value="${esc(dp.name)}" data-ren="dept" data-id="${dp.id}" style="font-weight:600"><button class="btn sm dan" data-act="del" data-k="dept" data-id="${dp.id}">حذف القسم</button></div><div class="locs">${D.locs.filter(l=>l.dept===dp.id).map(l=>`<div class="row loc"><label class="vh" for="rn-${l.id}">اسم المكان</label><input id="rn-${l.id}" value="${esc(l.name)}" data-ren="loc" data-id="${l.id}"><label class="vh" for="ow-${l.id}">المسؤول</label><select id="ow-${l.id}" data-own="${l.id}"><option value="">بدون مسؤول</option>${dirPeople(d.id).map(p=>`<option value="${p.id}" ${l.owner===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select><button class="btn sm dan" data-act="del" data-k="loc" data-id="${l.id}">حذف</button></div>`).join('')}<button class="lnk" data-act="add" data-k="loc" data-p="${dp.id}">+ إضافة مكان</button></div></details>`).join('')}
-<button class="lnk" data-act="add" data-k="dept" data-p="${d.id}">+ إضافة قسم</button></div>`).join('')}<button class="btn pri" data-act="add" data-k="dir">+ إضافة دائرة</button>`}
+const nLoc=n=>n===0?'لا توجد أماكن':n===1?'مكان واحد':n===2?'مكانان':n<=10?n+' أماكن':n+' مكانًا';
+function sStruct(){const d=IX.dir[ui.dir];if(!d)return `<div class="card"><p class="empty">لا توجد دوائر بعد.</p><div class="row" style="justify-content:center"><button class="btn pri" data-act="add" data-k="dir">+ إضافة دائرة</button></div></div>`;
+const deps=D.depts.filter(x=>x.dir===d.id);let dp=deps.find(x=>x.id===ui.sdept)||deps[0];if(dp)ui.sdept=dp.id;
+const locs=dp?D.locs.filter(l=>l.dept===dp.id):[];
+return `<section class="card"><div class="ch"><div style="flex:1 1 260px"><label class="f" for="rn-${d.id}">اسم الدائرة<input id="rn-${d.id}" class="big" value="${esc(d.name)}" data-ren="dir" data-id="${d.id}"></label></div><div class="row" style="align-self:flex-end"><button class="btn" data-act="add" data-k="dir">+ دائرة جديدة</button><button class="btn dan" data-act="del" data-k="dir" data-id="${d.id}">حذف الدائرة</button></div></div><p class="mute sm-t" style="margin:0">للتبديل بين الدوائر استخدم قائمة «الدائرة الحالية» في القائمة الجانبية. لكل مكان مسؤول يُكلَّف تلقائيًا بمخالفاته.</p></section>
+<section class="card np mt"><div class="md"><div class="mdl"><div class="lh">الأقسام (${deps.length})</div>${deps.map(x=>`<button class="mdi ${x===dp?'on':''}" data-act="sdept" data-id="${x.id}"><b>${esc(x.name)}</b><small>${nLoc(D.locs.filter(l=>l.dept===x.id).length)}</small></button>`).join('')}<button class="btn sm" data-act="add" data-k="dept" data-p="${d.id}">+ إضافة قسم</button></div>
+<div class="mdr">${dp?`<div class="ch"><div style="flex:1 1 240px"><label class="f" for="rn-${dp.id}">اسم القسم<input id="rn-${dp.id}" class="big" value="${esc(dp.name)}" data-ren="dept" data-id="${dp.id}"></label></div><button class="btn sm dan" style="align-self:flex-end" data-act="del" data-k="dept" data-id="${dp.id}">حذف القسم</button></div>
+<h3 class="mt">أماكن القسم <span class="mute">(${locs.length})</span></h3>${locs.length?`<div class="scroll"><table class="tbl loct"><thead><tr><th>اسم المكان</th><th>المسؤول عن التصحيح</th><th></th></tr></thead><tbody>${locs.map(l=>`<tr><td><label class="vh" for="rn-${l.id}">اسم المكان</label><input id="rn-${l.id}" value="${esc(l.name)}" data-ren="loc" data-id="${l.id}"></td><td><label class="vh" for="ow-${l.id}">المسؤول</label><select id="ow-${l.id}" data-own="${l.id}"><option value="">بدون مسؤول</option>${dirPeople(d.id).map(p=>`<option value="${p.id}" ${l.owner===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></td><td class="num"><button class="btn sm ghost dan" data-act="del" data-k="loc" data-id="${l.id}">حذف</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">لا توجد أماكن في هذا القسم بعد.</p>'}<button class="btn sm mt" data-act="add" data-k="loc" data-p="${dp.id}">+ إضافة مكان</button>`:'<p class="empty">أضف أول قسم لهذه الدائرة من القائمة الجانبية.</p>'}</div></div></section>`}
 function tplLinks(t){const deps=D.depts.filter(x=>x.dir===t.dir),all=!t.depts,on=id=>all||t.depts.includes(id),n=all?deps.length:deps.filter(x=>t.depts.includes(x.id)).length;
-return `<details class="card mt tlinks"${ui.tlOpen?' open':''}><summary><h3>الأقسام المرتبطة بهذه القائمة</h3><span class="mute" style="font-size:14px">${all?'كل الأقسام':`${n} من ${deps.length}`}</span>${!all&&!n?'<span class="chip late">غير مرتبطة</span>':''}</summary><p class="mute" style="font-size:14px;margin-top:4px">تظهر القائمة عند إنشاء جولة على الأقسام المختارة فقط.</p><label class="chk"><input type="checkbox" data-tall ${all?'checked':''}> <b>كل الأقسام</b>&nbsp;<span class="mute" style="font-size:14px">(ويشمل أي قسم يُضاف لاحقًا)</span></label>${deps.length?`<div class="row mt" style="gap:6px 18px">${deps.map(x=>`<label class="chk"><input type="checkbox" data-tdep="${x.id}" ${on(x.id)?'checked':''} ${all?'disabled':''}> ${esc(x.name)}</label>`).join('')}</div>`:'<p class="mute">لا توجد أقسام في هذه الدائرة بعد.</p>'}${!all&&!n?'<p class="c-nc" style="font-size:14px">هذه القائمة غير مرتبطة بأي قسم، ولن تظهر عند إنشاء الجولات.</p>':''}</details>`}
+return `<details class="panel mt tlinks"${ui.tlOpen?' open':''}><summary><h3>الأقسام المرتبطة</h3><span class="mute sm-t">${all?'كل الأقسام':`${n} من ${deps.length}`}</span>${!all&&!n?'<span class="chip late">غير مرتبطة</span>':''}</summary><p class="mute sm-t" style="margin-top:4px">تظهر القائمة عند إنشاء جولة على الأقسام المختارة فقط.</p><label class="chk"><input type="checkbox" data-tall ${all?'checked':''}> <b>كل الأقسام</b>&nbsp;<span class="mute sm-t">(ويشمل أي قسم يُضاف لاحقًا)</span></label>${deps.length?`<div class="row mt" style="gap:6px 18px">${deps.map(x=>`<label class="chk"><input type="checkbox" data-tdep="${x.id}" ${on(x.id)?'checked':''} ${all?'disabled':''}> ${esc(x.name)}</label>`).join('')}</div>`:'<p class="mute">لا توجد أقسام في هذه الدائرة بعد.</p>'}${!all&&!n?'<p class="c-nc sm-t">هذه القائمة غير مرتبطة بأي قسم، ولن تظهر عند إنشاء الجولات.</p>':''}</details>`}
 function libDept(e,deps){for(const dp of deps)if(e.kw.some(w=>dp.name.includes(w)))return dp.id;return ''}
 function libModal(){const deps=D.depts.filter(x=>x.dir===ui.dir),have=new Set(dirTpls(ui.dir).map(t=>t.name));const cnt=e=>{let n=0,c=0;e.secs.forEach(([,its])=>its.forEach(t=>{n++;if(t[0]==='!')c++}));return [n,c]};
-return `<h2>مكتبة قوائم التدقيق الجاهزة</h2><p class="mute" style="font-size:14px">قوائم معدّة مسبقًا حسب طبيعة كل قسم ومبنية على متطلبات اعتماد المستشفيات وسلامة المرضى. اختر ما يناسبك واربط كل قائمة بالقسم المناسب في دائرة «${esc(IX.dir[ui.dir]?.name||'')}». بعد الإضافة تقدر تعدّل أي بند أو تحذفه أو تضيف عليه.</p><div class="row" style="gap:6px"><button class="btn sm" data-act="tlib-all" data-v="1">تحديد الكل</button><button class="btn sm" data-act="tlib-all" data-v="">إلغاء التحديد</button></div>
-${TLIB.map(e=>{const [n,c]=cnt(e),ex=have.has(e.name),m=libDept(e,deps);return `<div class="card mt" style="padding:12px"><div class="row" style="align-items:flex-start"><label class="chk" style="white-space:normal;flex:1 1 260px"><input type="checkbox" data-lb="${e.k}" ${m&&!ex?'checked':''}> <span><b>${esc(e.name)}</b>${ex?'<span class="tag">موجودة مسبقًا</span>':''}<br><span class="mute" style="font-size:13px">${esc(e.d)} · ${n} بندًا منها ${c} حرجة</span></span></label><label class="f" for="lbd-${e.k}" style="flex:0 1 220px">ربطها بـ<select id="lbd-${e.k}"><option value="">كل الأقسام</option>${deps.map(dp=>`<option value="${dp.id}" ${dp.id===m?'selected':''}>${esc(dp.name)}</option>`).join('')}</select></label></div><details style="margin-top:6px"><summary class="mute" style="font-size:14px;cursor:pointer">عرض البنود</summary>${e.secs.map(([sn,its])=>`<p style="margin:8px 0 2px"><b>${esc(sn)}</b></p><ul style="margin:0;padding-inline-start:20px;font-size:14px">${its.map(t=>`<li>${esc(t.replace(/^!/,''))}${t[0]==='!'?' <span class="chip late">حرج</span>':''}</li>`).join('')}</ul>`).join('')}</details></div>`}).join('')}
-<div class="row mt" style="position:sticky;bottom:-22px;background:var(--bg);padding:10px 0"><span class="sp"></span><button class="btn" data-act="mclose">إلغاء</button><button class="btn pri" data-act="tlib-ok">إضافة المحدد</button></div>`}
-function sTpl(){const ts=dirTpls(ui.dir);const t=ts.find(x=>x.id===ui.tpl)||ts[0];if(!t)return `<p class="sub">قوائم التدقيق الخاصة بدائرة «${esc(IX.dir[ui.dir]?.name||'')}».</p><p class="empty">لا توجد قوائم في هذه الدائرة.</p><div class="row"><button class="btn pri" data-act="tlib">مكتبة القوائم الجاهزة</button><button class="btn" data-act="tnew">+ قائمة جديدة</button></div>`;ui.tpl=t.id;
-return `<p class="sub">قوائم التدقيق الخاصة بدائرة «${esc(IX.dir[ui.dir]?.name||'')}». كل دائرة لها قوائمها المستقلة.</p><div class="row">${ts.map(x=>`<button class="pill ${x.id===t.id?'on':''}" data-act="tsel" data-id="${x.id}">${esc(x.name)}</button>`).join('')}<span class="sp"></span><button class="btn sm pri" data-act="tlib">مكتبة القوائم الجاهزة</button><button class="btn sm" data-act="tnew">+ قائمة جديدة</button><button class="btn sm" data-act="tcopy">نسخ القائمة</button><button class="btn sm dan" data-act="tdelt">حذف القائمة</button></div>
-<p class="sub mt">التعديل يُطبَّق على الجولات الجديدة فقط. كل جولة سابقة تحتفظ بنسختها من البنود حفاظًا على سلامة السجلات. البند الحرج وزنه أعلى، ووجود مخالفة حرجة يمنع تقييم «ممتاز».</p>
-<label class="f" for="tn">اسم القائمة<input id="tn" class="big" data-tn value="${esc(t.name)}"></label>${tplLinks(t)}
-${t.secs.map(s=>`<div class="card mt"><div class="row"><label class="vh" for="sn-${s.id}">اسم المحور</label><input id="sn-${s.id}" class="big" data-sn="${s.id}" value="${esc(s.name)}" style="flex:1"><button class="btn sm dan" data-act="tdel" data-k="sec" data-id="${s.id}">حذف المحور</button></div>
-${s.items.map((it,i)=>`<div class="titem"><span class="no">${i+1}</span><label class="f" for="ix-${it.id}"><span class="vh">نص البند</span><input id="ix-${it.id}" data-itx="${it.id}" value="${esc(it.text)}"></label><label class="f" for="iw-${it.id}">الوزن<input id="iw-${it.id}" type="number" min="1" max="5" data-iw="${it.id}" value="${+it.w||1}"></label><label class="chk"><input type="checkbox" data-ic="${it.id}" ${it.crit?'checked':''}> حرج</label><button class="btn sm dan" data-act="tdel" data-k="item" data-id="${it.id}">حذف</button></div>`).join('')}
-<button class="lnk" data-act="tadd" data-k="item" data-p="${s.id}">+ إضافة بند</button></div>`).join('')}<button class="btn pri mt" data-act="tadd" data-k="sec">+ إضافة محور</button>`}
+return `<div class="row"><h2 style="margin:0">مكتبة قوائم التدقيق الجاهزة</h2><span class="sp"></span><button class="btn sm" data-act="tlib-all" data-v="1">تحديد الكل</button><button class="btn sm" data-act="tlib-all" data-v="">إلغاء التحديد</button></div><p class="mute sm-t mt" style="margin-bottom:0">قوائم معدّة حسب طبيعة كل قسم ومبنية على متطلبات اعتماد المستشفيات وسلامة المرضى. اختر ما يناسبك واربط كل قائمة بقسمها في دائرة «${esc(IX.dir[ui.dir]?.name||'')}». بعد الإضافة تقدر تعدّل أي بند.</p>
+<div class="libg">${TLIB.map(e=>{const [n,c]=cnt(e),ex=have.has(e.name),m=libDept(e,deps);return `<div class="libc"><label class="chk" style="white-space:normal;align-items:flex-start"><input type="checkbox" data-lb="${e.k}" ${m&&!ex?'checked':''} style="margin-top:3px"> <span><b>${esc(e.name)}</b>${ex?'<span class="tag">موجودة مسبقًا</span>':''}<br><span class="mute sm-t">${esc(e.d)} · ${n} بندًا منها ${c} حرجة</span></span></label><label class="f" for="lbd-${e.k}">ربطها بـ<select id="lbd-${e.k}"><option value="">كل الأقسام</option>${deps.map(dp=>`<option value="${dp.id}" ${dp.id===m?'selected':''}>${esc(dp.name)}</option>`).join('')}</select></label><details><summary>عرض البنود (${e.secs.length} محاور)</summary>${e.secs.map(([sn,its])=>`<p style="margin:8px 0 2px"><b>${esc(sn)}</b></p><ul>${its.map(t=>`<li>${esc(t.replace(/^!/,''))}${t[0]==='!'?' <span class="tag crit">حرج</span>':''}</li>`).join('')}</ul>`).join('')}</details></div>`}).join('')}</div>
+<div class="mfoot"><span class="mute sm-t" id="lib-n"></span><span class="sp"></span><button class="btn" data-act="mclose">إلغاء</button><button class="btn pri" data-act="tlib-ok">إضافة المحدد</button></div>`}
+function sTpl(){const ts=dirTpls(ui.dir);const t=ts.find(x=>x.id===ui.tpl)||ts[0];
+const list=`<div class="mdl"><div class="lh">القوائم (${ts.length})</div>${ts.map(x=>{const n=x.secs.reduce((a,s)=>a+s.items.length,0),dn=x.depts?x.depts.length:0;return `<button class="mdi ${t&&x.id===t.id?'on':''}" data-act="tsel" data-id="${x.id}"><b>${esc(x.name)}</b><small>${n} بندًا · ${x.depts?(dn?dn+(dn===1?' قسم':' أقسام'):'غير مرتبطة'):'كل الأقسام'}</small></button>`}).join('')}<button class="btn sm pri" data-act="tlib">مكتبة القوائم الجاهزة</button><button class="btn sm" data-act="tnew">+ قائمة فارغة</button></div>`;
+if(!t)return `<section class="card np"><div class="md">${list}<div class="mdr"><p class="empty">لا توجد قوائم في هذه الدائرة. ابدأ من «مكتبة القوائم الجاهزة».</p></div></div></section>`;ui.tpl=t.id;
+let sec=t.secs.find(x=>x.id===ui.tsec)||t.secs[0];if(sec)ui.tsec=sec.id;
+return `<section class="card np"><div class="md">${list}<div class="mdr">
+<div class="ch"><div style="flex:1 1 260px"><label class="f" for="tn">اسم القائمة<input id="tn" class="big" data-tn value="${esc(t.name)}"></label></div><div class="row" style="align-self:flex-end"><button class="btn sm" data-act="tcopy">نسخ</button><button class="btn sm dan" data-act="tdelt">حذف القائمة</button></div></div>
+${tplLinks(t)}
+<p class="mute sm-t mt">التعديل يُطبَّق على الجولات الجديدة فقط، والجولات السابقة تحتفظ بنسختها. البند الحرج وزنه أعلى، ووجود مخالفة حرجة يمنع تقييم «ممتاز».</p>
+<h3 class="mt">المحاور</h3><div class="tabs">${t.secs.map(s=>`<button class="pill ${s===sec?'on':''}" data-act="tsec" data-id="${s.id}">${esc(s.name)} <span class="cnt">${s.items.length}</span></button>`).join('')}<button class="pill add" data-act="tadd" data-k="sec">+ محور</button></div>
+${sec?`<div class="panel"><div class="row"><label class="vh" for="sn-${sec.id}">اسم المحور</label><input id="sn-${sec.id}" class="big" data-sn="${sec.id}" value="${esc(sec.name)}" style="flex:1"><button class="btn sm ghost dan" data-act="tdel" data-k="sec" data-id="${sec.id}">حذف المحور</button></div>
+<div class="mt"><div class="titem mute sm-t" style="border:0;padding:0" aria-hidden="true"><span></span><span>نص البند</span><span>الوزن</span><span></span><span></span></div>${sec.items.map((it,i)=>`<div class="titem"><span class="no">${i+1}</span><label class="f" for="ix-${it.id}"><span class="vh">نص البند</span><input id="ix-${it.id}" data-itx="${it.id}" value="${esc(it.text)}"></label><label class="f" for="iw-${it.id}" title="الوزن"><span class="vh">الوزن</span><input id="iw-${it.id}" type="number" min="1" max="5" data-iw="${it.id}" value="${+it.w||1}"></label><label class="chk"><input type="checkbox" data-ic="${it.id}" ${it.crit?'checked':''}> حرج</label><button class="btn sm ghost dan" data-act="tdel" data-k="item" data-id="${it.id}" aria-label="حذف البند">حذف</button></div>`).join('')||'<p class="mute">لا توجد بنود في هذا المحور.</p>'}</div>
+<button class="btn sm mt" data-act="tadd" data-k="item" data-p="${sec.id}">+ إضافة بند</button></div>`:'<p class="mute">أضف أول محور للقائمة.</p>'}
+</div></div></section>`}
 function sUsers(){const link=location.href.split('#')[0];return `<p class="sub">كل شخص يُنشئ حسابه بنفسه من صفحة الدخول (زر «إنشاء حساب») بإيميله وكلمة سر يختارها. الحساب الجديد يبدأ بدون أي صلاحية، وبعدها تحدد له هنا الدور والدوائر. المدقق يعمل ضمن دوائره فقط، والمشاهد يرى دوائره دون تعديل، و«موقوف» يمنع الدخول للبيانات.</p>
 <div class="panel" style="margin-bottom:14px"><b>رابط النظام لمشاركته مع الفريق:</b> <span dir="ltr" style="overflow-wrap:anywhere">${esc(link)}</span> <button class="btn sm" data-act="copylink">نسخ الرابط</button></div>
 <div class="scroll"><table class="tbl stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الدوائر المسموحة</th></tr></thead><tbody>${D.users.map(u=>`<tr><td><input aria-label="الاسم" data-u="name" data-id="${u.id}" value="${esc(u.name)}"></td><td dir="ltr" style="text-align:right">${esc(u.email)}${u.id===D.cur?' <span class="tag">أنت</span>':''}</td><td><select aria-label="الدور" data-u="role" data-id="${u.id}">${Object.entries(ROLE).map(([k,v])=>`<option value="${k}" ${u.role===k?'selected':''}>${v}</option>`).join('')}</select></td><td>${u.role==='admin'?'<span class="mute">كل الدوائر</span>':u.role==='disabled'?'<span class="mute">بدون صلاحيات</span>':D.dirs.length?`<div class="grid" style="gap:4px">${D.dirs.map(d=>`<label class="chk"><input type="checkbox" data-ud="${d.id}" data-id="${u.id}" ${(u.dirs||[]).includes(d.id)?'checked':''}> ${esc(d.name)}</label>`).join('')}</div>`:'<span class="mute">أضف الدوائر من تبويب الهيكل أولًا</span>'}</td></tr>`).join('')}</tbody></table></div>`}
@@ -721,9 +911,14 @@ function sLog(){const base=D.log.filter(l=>{if(!l.ref)return true;const r=D.roun
 const rows=base.filter(l=>(!f.u||l.u===f.u)&&(!f.k||logKind(l.t)===f.k)&&(!f.from||l.at.slice(0,10)>=f.from)&&(!f.to||l.at.slice(0,10)<=f.to)&&(!q||l.t.includes(q)||l.u.includes(q)));
 const users=[...new Set(base.map(l=>l.u).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'ar'));const active=f.q||f.u||f.k||f.from||f.to;const shown=rows.slice(0,ui.lfN);
 return `<p class="sub">كل إجراء مهم يُسجَّل باسم من قام به ووقته.</p><div class="panel" style="margin-bottom:12px"><div class="row" style="align-items:flex-end"><label class="f" for="lf-q" style="flex:2 1 220px">بحث في الإجراء أو الاسم<input id="lf-q" type="search" data-lf="q" value="${esc(f.q)}" placeholder="مثال: حذف، اعتماد، اسم مكان…"></label><label class="f" for="lf-k" style="flex:1 1 170px">نوع الإجراء<select id="lf-k" data-lf="k"><option value="">كل الأنواع</option>${LOGK.map(([k,v])=>`<option value="${k}" ${f.k===k?'selected':''}>${v}</option>`).join('')}</select></label><label class="f" for="lf-u" style="flex:1 1 170px">المستخدم<select id="lf-u" data-lf="u"><option value="">كل المستخدمين</option>${users.map(u=>`<option ${f.u===u?'selected':''}>${esc(u)}</option>`).join('')}</select></label><label class="f" for="lf-from" style="flex:1 1 150px">من تاريخ<input id="lf-from" type="date" data-lf="from" value="${esc(f.from)}"></label><label class="f" for="lf-to" style="flex:1 1 150px">إلى تاريخ<input id="lf-to" type="date" data-lf="to" value="${esc(f.to)}"></label>${active?'<button class="btn" data-act="lfreset">مسح الفلاتر</button>':''}</div><p class="mute" style="font-size:14px;margin:8px 0 0">${active?`${rows.length} من ${logN(base.length)}`:logN(base.length)}</p></div><div class="scroll"><table class="tbl stack"><thead><tr><th>الوقت</th><th>المستخدم</th><th>النوع</th><th>الإجراء</th></tr></thead><tbody>${shown.map(l=>`<tr><td class="nw">${esc(l.at)}</td><td>${esc(l.u)}</td><td class="nw">${(LOGK.find(x=>x[0]===logKind(l.t))||['',''])[1]}</td><td>${esc(l.t)}${l.ref&&D.rounds.some(r=>r.id===l.ref)?` <button class="lnk" data-act="open-round" data-id="${esc(l.ref)}">فتح</button>`:''}</td></tr>`).join('')||`<tr><td colspan="4" class="empty">${active?'لا توجد نتائج بهذه الفلاتر':'لا يوجد'}</td></tr>`}</tbody></table></div>${rows.length>shown.length?`<div class="row mt" style="justify-content:center"><button class="btn" data-act="lfmore">عرض المزيد (${rows.length-shown.length} متبقٍ)</button></div>`:''}`}
-function vSettings(){if(!isAdmin()){const u=me();return `<h1>الإعدادات</h1><p class="sub">إدارة الهيكل والقوائم والمستخدمين متاحة لمدير النظام فقط.</p><div class="card"><h2>صلاحياتك</h2><p><b>${esc(u.name)}</b> · ${ROLE[u.role]}</p><p>الدوائر المتاحة لك: ${myDirs().map(id=>esc(IX.dir[id]?.name)).join('، ')||'لا شيء'}</p><ul>${u.role==='auditor'?'<li>إنشاء جولات وتعبئتها ضمن دوائرك</li><li>تكليف المخالفات ومتابعة حالتها</li><li>مشاهدة لوحات المؤشرات وطباعة التقارير</li><li>لا يمكنك تعديل جولة بعد إنهائها</li>':'<li>مشاهدة اللوحات والجولات والمهام ضمن دوائرك</li><li>طباعة التقارير</li><li>لا يمكنك إنشاء أو تعديل أي شيء</li>'}</ul></div>`}
-const tabs=[['struct','الهيكل'],['tpl','قوائم التدقيق'],['users','المستخدمون والصلاحيات'],['people','المكلّفون بالتصحيح'],['gen','عام ونسخ احتياطي'],['log','سجل التغييرات']];
-return `<h1>الإعدادات</h1><div class="tabs" role="tablist">${tabs.map(([k,v])=>`<button class="pill ${ui.stab===k?'on':''}" role="tab" aria-selected="${ui.stab===k}" data-act="stab" data-v="${k}">${v}</button>`).join('')}</div>${({struct:sStruct,tpl:sTpl,users:sUsers,people:sPeople,gen:sGen,log:sLog}[ui.stab]||sStruct)()}`}
+const SICON={struct:'<path d="M12 3v6M5 15v-3h14v3"/><rect x="9" y="3" width="6" height="5" rx="1"/><rect x="2" y="15" width="6" height="5" rx="1"/><rect x="16" y="15" width="6" height="5" rx="1"/>',tpl:'<path d="M9 4h6v3H9z"/><path d="M7 5H5v16h14V5h-2"/><path d="M9 12h6M9 16h4"/>',users:'<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c.6-3.6 3.3-5.5 6.5-5.5s5.9 1.9 6.5 5.5"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14.8c2 .7 3.2 2.4 3.5 5.2"/>',people:'<path d="M4 20V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v14"/><path d="m4 20 8-5 8 5"/><path d="M9 9h6"/>',gen:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1"/>',log:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'};
+function vSettings(){if(!isAdmin()){const u=me();return `${pageHead('الإعدادات','إدارة الهيكل والقوائم والمستخدمين متاحة لمدير النظام فقط.')}<div class="card" style="max-width:640px"><h2>صلاحياتك</h2><p><b>${esc(u.name)}</b> · ${ROLE[u.role]}</p><p>الدوائر المتاحة لك: ${myDirs().map(id=>esc(IX.dir[id]?.name)).join('، ')||'لا شيء'}</p><ul>${u.role==='auditor'?'<li>إنشاء جولات وتعبئتها ضمن دوائرك</li><li>تكليف المخالفات ومتابعة حالتها</li><li>مشاهدة لوحات المؤشرات وطباعة التقارير</li><li>لا يمكنك تعديل جولة بعد إنهائها</li>':'<li>مشاهدة اللوحات والجولات والمهام ضمن دوائرك</li><li>طباعة التقارير</li><li>لا يمكنك إنشاء أو تعديل أي شيء</li>'}</ul></div>`}
+const tabs=[['struct','الهيكل','الأقسام والأماكن ومسؤولوها'],['tpl','قوائم التدقيق','المحاور والبنود وربطها بالأقسام'],['users','المستخدمون','الأدوار والدوائر المسموحة'],['people','المكلّفون بالتصحيح','من تُكلَّف إليهم المخالفات'],['gen','عام ونسخ احتياطي','الهوية والتقييم والبيانات'],['log','سجل التغييرات','من فعل ماذا ومتى']];
+const cur=tabs.find(x=>x[0]===ui.stab)||tabs[0];const wrap=['users','people','log'].includes(cur[0]);
+const body=({struct:sStruct,tpl:sTpl,users:sUsers,people:sPeople,gen:sGen,log:sLog}[cur[0]])();
+return `${pageHead('الإعدادات',`${cur[1]} · ${cur[2]}${['struct','tpl','people','log'].includes(cur[0])&&IX.dir[ui.dir]?` · دائرة «${esc(IX.dir[ui.dir].name)}»`:''}`)}
+<div class="slay"><nav class="card smenu" aria-label="أقسام الإعدادات">${tabs.map(([k,v,dsc])=>`<button class="${cur[0]===k?'on':''}" data-act="stab" data-v="${k}" ${cur[0]===k?'aria-current="page"':''}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${SICON[k]}</svg><span><b>${v}</b><small>${dsc}</small></span></button>`).join('')}</nav>
+<div>${wrap?`<section class="card">${body}</section>`:body}</div></div>`}
 
 /* ---------- render ---------- */
 const rName=()=>D.org.rname||D.org.name;
@@ -778,7 +973,17 @@ mclose:closeModal,
 askyes:()=>{const f=askFn;askFn=null;closeModal();if(f)f()},
 crumb:d=>{const s=ui.sc;if(d.l==='dir')ui.sc={dir:s.dir,dept:'',loc:''};else ui.sc={dir:s.dir,dept:s.dept,loc:''};render()},
 drill:d=>{if(d.lvl==='dept')ui.sc={dir:IX.dept[d.id].dir,dept:d.id,loc:''};else{const p=P(d.id);ui.sc={dir:p.dir.id,dept:p.dept.id,loc:d.id}}render();window.scrollTo(0,0)},
-'open-round':d=>{ui.rid=d.id;ui.filt='all';ui.open={};ui.naOpen={};ui.secClosed={};go('round')},
+'open-round':d=>{ui.rid=d.id;ui.filt='all';ui.open={};ui.naOpen={};ui.secClosed={};ui.rsec=null;go('round')},
+dtab:d=>{ui.dtab=d.v;render()},
+kall:()=>{ui.kAll=!ui.kAll;render()},
+rftab:d=>{ui.rf=d.v;ui.rpage=0;render()},
+rpage:d=>{ui.rpage=+d.v;render();document.querySelector('.card.np')?.scrollIntoView({block:'start',behavior:'smooth'})},
+tftab:d=>{ui.tf.st=d.v;ui.tpage=0;render()},
+tpage:d=>{ui.tpage=+d.v;render();document.querySelector('.card.np')?.scrollIntoView({block:'start',behavior:'smooth'})},
+rsec:d=>{ui.rsec=d.id;ui.filt='all';render();if(d.top){const el=document.querySelector('.rlay');if(el&&el.getBoundingClientRect().top<0)el.scrollIntoView({block:'start',behavior:'smooth'})}const b=document.querySelector('.sn.on');if(b)b.scrollIntoView({block:'nearest',inline:'nearest'})},
+remindall:()=>openModal(remindModal()),
+sdept:d=>{ui.sdept=d.id;render()},
+tsec:d=>{ui.tsec=d.id;render()},
 'back-round':()=>go('round'),
 filt:d=>{ui.filt=d.v;render()},
 sectog:d=>{ui.secClosed[d.sec]=!ui.secClosed[d.sec];render()},
@@ -802,14 +1007,14 @@ copymail:()=>{const t=document.getElementById('m-subj').value+'\n\n'+document.ge
 newround:()=>{const dir=ui.dir;if(!dir||!canAudit(dir))return toast('لا تملك صلاحية إنشاء جولة في هذه الدائرة');const deps=D.depts.filter(x=>x.dir===dir);if(!deps.length){toast('لا توجد أقسام في هذه الدائرة. أضف الأقسام أولًا من الإعدادات.',5000);return}const dl=IX.loc[ui.sc.loc];const defD=dl?dl.dept:(deps.some(x=>x.id===ui.sc.dept)?ui.sc.dept:'');openModal(`<h2>جولة جديدة</h2><p class="mute" style="margin-top:-6px">${esc(IX.dir[dir].name)}</p><div class="grid"><label class="f" for="nr-dept">القسم<select id="nr-dept"><option value="">اختر القسم…</option>${deps.map(dp=>`<option value="${dp.id}" ${dp.id===defD?'selected':''}>${esc(dp.name)}</option>`).join('')}</select></label><label class="f" for="nr-loc">المكان<select id="nr-loc"></select></label><label class="f" for="nr-newloc" id="nr-neww" hidden>اسم المكان الجديد<input id="nr-newloc" maxlength="120" placeholder="مثال: مستودع الأدوية المبردة"><span class="mute" style="font-size:13px">يُحفظ تحت القسم المختار ويظهر في الجولات القادمة</span></label><label class="f" for="nr-tpl">قائمة التدقيق<select id="nr-tpl"></select></label><p class="mute" id="nr-tplmsg" style="font-size:14px;margin:0" hidden></p><label class="f" for="nr-date">التاريخ<input id="nr-date" type="date" value="${today()}"></label></div><div class="row mt"><span class="sp"></span><button class="btn" data-act="mclose">إلغاء</button><button class="btn pri" data-act="newround-ok">ابدأ الجولة</button></div>`);nrSync('init',dl?dl.id:'')},
 'newround-ok':()=>{let loc=document.getElementById('nr-loc').value;const dept=document.getElementById('nr-dept').value,t=IX.tpl[document.getElementById('nr-tpl').value],date=document.getElementById('nr-date').value||today();if(!dept){toast('اختر القسم أولًا');return}if(!t||!tplsFor(dept).includes(t)){toast('لا توجد قائمة تدقيق مرتبطة بهذا القسم');return}if(loc==='__new'){const nm=document.getElementById('nr-newloc').value.trim().replace(/\s+/g,' ');if(!nm){toast('اكتب اسم المكان الجديد');document.getElementById('nr-newloc').focus();return}const ex=D.locs.find(l=>l.dept===dept&&l.name===nm);if(ex)loc=ex.id;else{const nl={id:uid(),dept,name:nm,owner:''};D.locs.push(nl);loc=nl.id;log(`إضافة مكان «${nm}» من شاشة الجولة`)}}if(!loc||!t){toast('اختر المكان والقائمة');return}const y=date.slice(0,4),cnt=D.rounds.filter(r=>r.no.startsWith(y)).length;const r={id:uid(),no:`${y}-${String(cnt+1).padStart(3,'0')}`,loc,tpl:t.id,tplName:t.name,date,aud:D.cur,status:'draft',secs:copy(t.secs),res:{}};while(D.rounds.some(x=>x.no===r.no))r.no=y+'-'+String(+r.no.slice(5)+1).padStart(3,'0');D.rounds.push(r);log(`بدء جولة جديدة على ${P(loc).loc.name}`,r.id);save();closeModal();ui.rid=r.id;ui.filt='all';ui.open={};go('round')},
 stab:d=>{ui.stab=d.v;render()},
-add:d=>{if(d.k==='dir'){const nd={id:uid(),name:'دائرة جديدة'};D.dirs.push(nd);D.tpls.push(mkTpl(uid(),'السلامة والصحة المهنية',T1,nd.id),mkTpl(uid(),'المستودعات والتخزين',T2,nd.id));index();setDir(nd.id)}else if(d.k==='dept'){const nd={id:uid(),dir:d.p,name:'قسم جديد'};D.depts.push(nd);ui.deptOpen[nd.id]=1}else{D.locs.push({id:uid(),dept:d.p,name:'مكان جديد',owner:''});ui.deptOpen[d.p]=1}log('تعديل الهيكل: إضافة');save();render()},
+add:d=>{if(d.k==='dir'){const nd={id:uid(),name:'دائرة جديدة'};D.dirs.push(nd);D.tpls.push(mkTpl(uid(),'السلامة والصحة المهنية',T1,nd.id),mkTpl(uid(),'المستودعات والتخزين',T2,nd.id));index();setDir(nd.id)}else if(d.k==='dept'){const nd={id:uid(),dir:d.p,name:'قسم جديد'};D.depts.push(nd);ui.sdept=nd.id}else{D.locs.push({id:uid(),dept:d.p,name:'مكان جديد',owner:''});ui.sdept=d.p}log('تعديل الهيكل: إضافة');save();render()},
 del:d=>{const k=d.k,id=d.id;if(k==='dir'&&D.depts.some(x=>x.dir===id))return toast('احذف أقسام الدائرة أولًا');if(k==='dept'&&D.locs.some(x=>x.dept===id))return toast('احذف أماكن القسم أولًا');if(k==='loc'&&D.rounds.some(r=>r.loc===id))return toast('لا يمكن حذف مكان له جولات مسجلة');const name=(IX[k][id]||{}).name;ask(`حذف «${name}»؟`,()=>{const key={dir:'dirs',dept:'depts',loc:'locs'}[k];D[key]=D[key].filter(x=>x.id!==id);if(k==='dir'){D.tpls=D.tpls.filter(t=>t.dir!==id);D.people=D.people.filter(p=>p.dir!==id);D.users.forEach(u=>{if((u.dirs||[]).includes(id))u.dirs=u.dirs.filter(x=>x!==id)})}log(`حذف «${name}» من الهيكل`);save();render()},'حذف')},
-tlib:()=>{if(!ui.dir)return toast('أضف دائرة أولًا');openModal(libModal());const b=modal.querySelector('.mbox');if(b)b.style.maxWidth='820px'},
+tlib:()=>{if(!ui.dir)return toast('أضف دائرة أولًا');openModal(libModal());modal.querySelector('.mbox')?.classList.add('wide');libCount()},
 'tlib-all':d=>{modal.querySelectorAll('[data-lb]').forEach(x=>x.checked=!!d.v)},
 'tlib-ok':()=>{const sel=[...modal.querySelectorAll('[data-lb]:checked')].map(x=>x.dataset.lb);if(!sel.length){toast('اختر قائمة واحدة على الأقل');return}let first=null;
 for(const k of sel){const e=TLIB.find(x=>x.k===k);const dep=document.getElementById('lbd-'+k).value;const t={id:uid(),dir:ui.dir,depts:dep?[dep]:null,name:e.name,secs:e.secs.map(([sn,its])=>({id:uid(),name:sn,items:its.map(x=>{const crit=x[0]==='!';return {id:uid(),text:x.replace(/^!/,''),w:crit?2:1,crit}})}))};D.tpls.push(t);if(!first)first=t.id;log(`إضافة القائمة «${e.name}» من المكتبة الجاهزة`)}
 ui.tpl=first;save();closeModal();render();toast(sel.length===1?'تمت إضافة القائمة':`تمت إضافة ${sel.length} قوائم`)},
-tsel:d=>{ui.tpl=d.id;render()},
+tsel:d=>{ui.tpl=d.id;ui.tsec=null;render()},
 install:async()=>{if(instEvt){const e=instEvt;instEvt=null;e.prompt();try{const r=await e.userChoice;if(r.outcome!=='accepted')instEvt=null}catch(x){}return}
 const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|wv\)/i.test(navigator.userAgent);
 openModal(`<h2>تثبيت التطبيق</h2>${inapp?'<p class="c-nc">أنت تفتح الرابط من داخل تطبيق آخر (مثل واتساب). افتحه أولًا في متصفح Chrome من قائمة ⋮ ← «فتح في Chrome»، ثم ثبّته.</p>':''}${ios?`<ol style="line-height:1.9;padding-inline-start:20px"><li>افتح الرابط في متصفح <b>Safari</b>.</li><li>اضغط زر <b>المشاركة</b> (المربع والسهم للأعلى).</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li></ol>`:`<ol style="line-height:1.9;padding-inline-start:20px"><li>افتح الرابط في متصفح <b>Chrome</b>.</li><li>اضغط زر القائمة <b>⋮</b> أعلى الشاشة.</li><li>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«تثبيت»</b>.</li></ol><p class="mute" style="font-size:14px">إذا ظهرت هذه الخطوات بدل نافذة التثبيت المباشرة، انتظر ثوانيَ بعد فتح الصفحة ثم اضغط الزر مرة أخرى.</p>`}<div class="row mt"><span class="sp"></span><button class="btn pri" data-act="mclose">تم</button></div>`)},
@@ -818,7 +1023,7 @@ lfmore:()=>{ui.lfN+=200;render()},
 tnew:()=>{if(!ui.dir)return toast('أضف دائرة أولًا');const t={id:uid(),dir:ui.dir,depts:null,name:'قائمة جديدة',secs:[{id:uid(),name:'المحور الأول',items:[{id:uid(),text:'بند جديد',w:1,crit:false}]}]};D.tpls.push(t);ui.tpl=t.id;log('إنشاء قائمة تدقيق جديدة');save();render()},
 tcopy:()=>{const s=IX.tpl[ui.tpl];if(!s)return;const t=copy(s);t.id=uid();t.name=s.name+' (نسخة)';t.secs.forEach(x=>{x.id=uid();x.items.forEach(i=>i.id=uid())});D.tpls.push(t);ui.tpl=t.id;log(`نسخ القائمة «${s.name}»`);save();render()},
 tdelt:()=>{const t=IX.tpl[ui.tpl];if(!t)return;if(dirTpls(t.dir).length<2)return toast('يجب أن تبقى قائمة واحدة على الأقل في الدائرة');ask(`حذف القائمة «${t.name}»؟ الجولات السابقة لن تتأثر.`,()=>{D.tpls=D.tpls.filter(x=>x.id!==t.id);ui.tpl=null;log(`حذف القائمة «${t.name}»`);save();render()},'حذف')},
-tadd:d=>{const t=IX.tpl[ui.tpl];if(d.k==='sec')t.secs.push({id:uid(),name:'محور جديد',items:[]});else t.secs.find(s=>s.id===d.p).items.push({id:uid(),text:'بند جديد',w:1,crit:false});save();render()},
+tadd:d=>{const t=IX.tpl[ui.tpl];if(d.k==='sec'){const ns={id:uid(),name:'محور جديد',items:[]};t.secs.push(ns);ui.tsec=ns.id}else t.secs.find(s=>s.id===d.p).items.push({id:uid(),text:'بند جديد',w:1,crit:false});save();render()},
 tdel:d=>{const t=IX.tpl[ui.tpl];if(d.k==='sec')ask('حذف المحور وكل بنوده من القائمة؟',()=>{t.secs=t.secs.filter(s=>s.id!==d.id);log(`تعديل القائمة «${t.name}»: حذف محور`);save();render()},'حذف');else{t.secs.forEach(s=>s.items=s.items.filter(i=>i.id!==d.id));log(`تعديل القائمة «${t.name}»: حذف بند`);save();render()}},
 
 padd:()=>{if(!ui.dir)return toast('أضف دائرة أولًا');D.people.push({id:uid(),dir:ui.dir,name:'شخص جديد',title:'',email:''});save();render()},
@@ -841,12 +1046,15 @@ logout:()=>ask('تسجيل الخروج من النظام؟',async()=>{await syn
 /* ---------- events ---------- */
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b.dataset,b)}});
 document.addEventListener('toggle',e=>{const g=e.target;if(!g.classList)return;if(g.classList.contains('nagrp'))ui.naOpen[g.dataset.sec]=g.open;else if(g.classList.contains('dept')&&g.dataset.dept)ui.deptOpen[g.dataset.dept]=g.open;else if(g.classList.contains('tlinks'))ui.tlOpen=g.open},true);
-document.addEventListener('input',e=>{const t=e.target;if(t.dataset.fld==='note'){const r=curR();if(!r||!canEditRound(r))return;(r.res[t.dataset.it]=r.res[t.dataset.it]||{}).note=t.value;save()}});
+function libCount(){const el=document.getElementById('lib-n');if(el){const n=modal.querySelectorAll('[data-lb]:checked').length;el.textContent=n?`محدد ${n}`:'لم تحدد أي قائمة'}}
+let rqT=null;
+document.addEventListener('input',e=>{const t=e.target;if('rq' in t.dataset){clearTimeout(rqT);rqT=setTimeout(()=>{ui.rq=t.value;ui.rpage=0;const pos=t.selectionStart;render();const n=document.getElementById('rq');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250);return}if(t.dataset.fld==='note'){const r=curR();if(!r||!canEditRound(r))return;(r.res[t.dataset.it]=r.res[t.dataset.it]||{}).note=t.value;save()}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
-if('tall' in d||'tdep' in d){const tp=IX.tpl[ui.tpl];if(!tp)return;const ids=D.depts.filter(x=>x.dir===tp.dir).map(x=>x.id);if('tall' in d)tp.depts=t.checked?null:ids.slice();else{const cur=tp.depts?tp.depts.filter(x=>ids.includes(x)):ids.slice();tp.depts=t.checked?[...new Set([...cur,d.tdep])]:cur.filter(x=>x!==d.tdep)}log(`تعديل أقسام القائمة «${tp.name}»`);save();render();return}if(t.id==='nr-dept'||t.id==='nr-loc'){nrSync(t.id==='nr-dept'?'dept':'loc');return}if('adir' in d){setDir(t.value);render();return}if('lf' in d){ui.lf[d.lf]=t.value;ui.lfN=200;render();return}
-if(d.sc){const v=t.value;if(d.sc==='dept')ui.sc={dir:ui.sc.dir,dept:v,loc:''};else ui.sc.loc=v;render();return}
+if('tall' in d||'tdep' in d){const tp=IX.tpl[ui.tpl];if(!tp)return;const ids=D.depts.filter(x=>x.dir===tp.dir).map(x=>x.id);if('tall' in d)tp.depts=t.checked?null:ids.slice();else{const cur=tp.depts?tp.depts.filter(x=>ids.includes(x)):ids.slice();tp.depts=t.checked?[...new Set([...cur,d.tdep])]:cur.filter(x=>x!==d.tdep)}log(`تعديل أقسام القائمة «${tp.name}»`);save();render();return}if(t.id==='nr-dept'||t.id==='nr-loc'){nrSync(t.id==='nr-dept'?'dept':'loc');return}if('adir' in d){setDir(t.value);ui.rpage=ui.tpage=0;ui.sdept=null;render();return}if('lf' in d){ui.lf[d.lf]=t.value;ui.lfN=200;render();return}
+if(d.sc){const v=t.value;if(d.sc==='dept')ui.sc={dir:ui.sc.dir,dept:v,loc:''};else ui.sc.loc=v;ui.rpage=ui.tpage=0;render();return}
+if('lb' in d){libCount();return}
 if('rf' in d){ui.rf=t.value;render();return}
-if(d.tf){ui.tf[d.tf]=t.value;render();return}
+if(d.tf){ui.tf[d.tf]=t.value;ui.tpage=0;render();return}
 if('mwho' in d){if(D.rounds.some(x=>x.id===mailCtx))openRoundMail(t.value);return}
 if(d.fld&&d.fld!=='note'){const r=curR();if(!r)return;const okEdit=canEditRound(r)||(d.fld==='st'&&canTasks(r));if(!okEdit)return;const x=r.res[d.it]=r.res[d.it]||{};x[d.fld]=t.value;if(d.fld==='st'){x.closed=t.value==='closed'?today():'';if(r.status!=='draft')log(`تحديث حالة إجراء «${findItem(r,d.it)?.text}» إلى ${AST[t.value]}`,r.id)}save();return}
 if(d.tst){const r=D.rounds.find(x=>x.id===d.tst);if(!r||!canTasks(r))return;const x=r.res[d.it];x.st=t.value;x.closed=t.value==='closed'?today():'';log(`تحديث حالة إجراء «${findItem(r,d.it)?.text}» إلى ${AST[t.value]}`,r.id);save();render();toast('حُدّثت الحالة');return}
@@ -874,7 +1082,7 @@ const hdrInst=()=>{document.querySelectorAll('[data-act=install]').forEach(b=>b.
 window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e});
 window.addEventListener('appinstalled',()=>{instEvt=null;toast('تم تثبيت التطبيق، ستجده على الشاشة الرئيسية');try{hdrInst()}catch(e){}});
 if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
-const brandOnly=()=>{hdr.innerHTML=`<div class="brand">${D?logo():'<svg class="lg" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="rgba(255,255,255,.16)"/><rect x="10" y="8" width="16" height="21" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="14" y="6" width="8" height="4" rx="1.5" fill="#fff"/><path d="m13.5 19 3 3 6-6" fill="none" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<span>نظام جولات التدقيق</span></div>`;if(!isStandalone())hdr.insertAdjacentHTML('beforeend',`<div class="who lgi" style="margin-inline-start:auto">${instBtn()}</div>`)};
+const brandOnly=()=>{document.body.classList.remove('shell');hdr.innerHTML=`<div class="brand">${D?logo():'<svg class="lg" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="rgba(255,255,255,.16)"/><rect x="10" y="8" width="16" height="21" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="14" y="6" width="8" height="4" rx="1.5" fill="#fff"/><path d="m13.5 19 3 3 6-6" fill="none" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<span>نظام جولات التدقيق</span></div>`;if(!isStandalone())hdr.insertAdjacentHTML('beforeend',`<div class="who lgi" style="margin-inline-start:auto">${instBtn()}</div>`)};
 function renderLogin(msg){brandOnly();const m=authMode;
 const title={login:'تسجيل الدخول',signup:'إنشاء حساب جديد',forgot:'استعادة كلمة السر',setpass:'تعيين كلمة سر جديدة'}[m];
 app.innerHTML=`<div class="login card"><h1>${title}</h1>${msg?`<p class="panel" role="status">${esc(msg)}</p>`:''}<form id="authf" class="grid" novalidate>
