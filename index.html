@@ -120,6 +120,7 @@ label.f{display:grid;gap:4px;font-size:13px;color:var(--mute);font-weight:500}
 label.f[hidden]{display:none}
 label.f>*{color:var(--ink);font-weight:400}
 .chk{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;white-space:nowrap}
+.chk input{flex:none}
 .card{background:var(--bg);border:1px solid var(--line);border-radius:var(--r);padding:20px;box-shadow:var(--sh)}
 .card.np{padding:0}
 .ch{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin-bottom:14px}
@@ -322,6 +323,7 @@ label.f>*{color:var(--ink);font-weight:400}
 .titem{display:grid;grid-template-columns:2em minmax(0,1fr) 5em auto auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px solid var(--line)}
 .titem .no{color:var(--mute);text-align:center;font-size:13px}
 .titem input{min-height:38px}
+.titem textarea{min-height:38px;resize:none;field-sizing:content;line-height:1.45;padding-block:7px}
 .titem label.f{gap:0}
 .loct{width:100%}
 .loct td{padding:7px 8px}
@@ -409,6 +411,21 @@ main{padding:18px 14px 96px}
 .sech .sp{display:none}
 .sech .si{flex:1 1 auto}
 .sech .bar{flex:0 0 72px;min-width:0}
+.mdl .btn{order:-1}
+.tabs{flex-wrap:nowrap;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs .pill{flex:none}
+.titem[aria-hidden]{display:none}
+.titem{grid-template-columns:1.6em 4.6em minmax(0,1fr) auto;row-gap:6px}
+.titem>:nth-child(2){grid-column:2/-1}
+.titem>:nth-child(3){grid-column:2;grid-row:2}
+.titem>:nth-child(4){grid-column:3;grid-row:2}
+.titem>:nth-child(5){grid-column:4;grid-row:2}
+.loct thead{display:none}
+.loct tr{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 8px;padding:10px 0;border-bottom:1px solid var(--line)}
+.loct tbody tr:last-child{border-bottom:0}
+.loct td{padding:0;border:0!important}
+.loct td:first-child{grid-column:1/-1}
 }
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:2px 10px;align-items:baseline;border:0;padding:4px 0;text-align:start}.stack td>*{grid-column:2;justify-self:start}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:500}.stack td select{justify-self:stretch}.stack td:empty{display:none}}
 @media print{
@@ -896,10 +913,10 @@ ${tplLinks(t)}
 <p class="mute sm-t mt">التعديل يُطبَّق على الجولات الجديدة فقط، والجولات السابقة تحتفظ بنسختها. البند الحرج وزنه أعلى، ووجود مخالفة حرجة يمنع تقييم «ممتاز».</p>
 <h3 class="mt">المحاور</h3><div class="tabs">${t.secs.map(s=>`<button class="pill ${s===sec?'on':''}" data-act="tsec" data-id="${s.id}">${esc(s.name)} <span class="cnt">${s.items.length}</span></button>`).join('')}<button class="pill add" data-act="tadd" data-k="sec">+ محور</button></div>
 ${sec?`<div class="panel"><div class="row"><label class="vh" for="sn-${sec.id}">اسم المحور</label><input id="sn-${sec.id}" class="big" data-sn="${sec.id}" value="${esc(sec.name)}" style="flex:1"><button class="btn sm ghost dan" data-act="tdel" data-k="sec" data-id="${sec.id}">حذف المحور</button></div>
-<div class="mt"><div class="titem mute sm-t" style="border:0;padding:0" aria-hidden="true"><span></span><span>نص البند</span><span>الوزن</span><span></span><span></span></div>${sec.items.map((it,i)=>`<div class="titem"><span class="no">${i+1}</span><label class="f" for="ix-${it.id}"><span class="vh">نص البند</span><input id="ix-${it.id}" data-itx="${it.id}" value="${esc(it.text)}"></label><label class="f" for="iw-${it.id}" title="الوزن"><span class="vh">الوزن</span><input id="iw-${it.id}" type="number" min="1" max="5" data-iw="${it.id}" value="${+it.w||1}"></label><label class="chk"><input type="checkbox" data-ic="${it.id}" ${it.crit?'checked':''}> حرج</label><button class="btn sm ghost dan" data-act="tdel" data-k="item" data-id="${it.id}" aria-label="حذف البند">حذف</button></div>`).join('')||'<p class="mute">لا توجد بنود في هذا المحور.</p>'}</div>
+<div class="mt"><div class="titem mute sm-t" style="border:0;padding:0" aria-hidden="true"><span></span><span>نص البند</span><span>الوزن</span><span></span><span></span></div>${sec.items.map((it,i)=>`<div class="titem"><span class="no">${i+1}</span><label class="f" for="ix-${it.id}"><span class="vh">نص البند</span><textarea id="ix-${it.id}" data-itx="${it.id}" rows="1">${esc(it.text)}</textarea></label><label class="f" for="iw-${it.id}" title="الوزن"><span class="vh">الوزن</span><input id="iw-${it.id}" type="number" min="1" max="5" data-iw="${it.id}" value="${+it.w||1}"></label><label class="chk"><input type="checkbox" data-ic="${it.id}" ${it.crit?'checked':''}> حرج</label><button class="btn sm ghost dan" data-act="tdel" data-k="item" data-id="${it.id}" aria-label="حذف البند">حذف</button></div>`).join('')||'<p class="mute">لا توجد بنود في هذا المحور.</p>'}</div>
 <button class="btn sm mt" data-act="tadd" data-k="item" data-p="${sec.id}">+ إضافة بند</button></div>`:'<p class="mute">أضف أول محور للقائمة.</p>'}
 </div></div></section>`}
-function sUsers(){const link=location.href.split('#')[0];return `<p class="sub">كل شخص يُنشئ حسابه بنفسه من صفحة الدخول (زر «إنشاء حساب») بإيميله وكلمة سر يختارها. الحساب الجديد يبدأ بدون أي صلاحية، وبعدها تحدد له هنا الدور والدوائر. المدقق يعمل ضمن دوائره فقط، والمشاهد يرى دوائره دون تعديل، و«موقوف» يمنع الدخول للبيانات.</p>
+function sUsers(){const link=location.origin+location.pathname;return `<p class="sub">كل شخص يُنشئ حسابه بنفسه من صفحة الدخول (زر «إنشاء حساب») بإيميله وكلمة سر يختارها. الحساب الجديد يبدأ بدون أي صلاحية، وبعدها تحدد له هنا الدور والدوائر. المدقق يعمل ضمن دوائره فقط، والمشاهد يرى دوائره دون تعديل، و«موقوف» يمنع الدخول للبيانات.</p>
 <div class="panel" style="margin-bottom:14px"><b>رابط النظام لمشاركته مع الفريق:</b> <span dir="ltr" style="overflow-wrap:anywhere">${esc(link)}</span> <button class="btn sm" data-act="copylink">نسخ الرابط</button></div>
 <div class="scroll"><table class="tbl stack"><thead><tr><th>الاسم</th><th>البريد</th><th>الدور</th><th>الدوائر المسموحة</th></tr></thead><tbody>${D.users.map(u=>`<tr><td><input aria-label="الاسم" data-u="name" data-id="${u.id}" value="${esc(u.name)}"></td><td dir="ltr" style="text-align:right">${esc(u.email)}${u.id===D.cur?' <span class="tag">أنت</span>':''}</td><td><select aria-label="الدور" data-u="role" data-id="${u.id}">${Object.entries(ROLE).map(([k,v])=>`<option value="${k}" ${u.role===k?'selected':''}>${v}</option>`).join('')}</select></td><td>${u.role==='admin'?'<span class="mute">كل الدوائر</span>':u.role==='disabled'?'<span class="mute">بدون صلاحيات</span>':D.dirs.length?`<div class="grid" style="gap:4px">${D.dirs.map(d=>`<label class="chk"><input type="checkbox" data-ud="${d.id}" data-id="${u.id}" ${(u.dirs||[]).includes(d.id)?'checked':''}> ${esc(d.name)}</label>`).join('')}</div>`:'<span class="mute">أضف الدوائر من تبويب الهيكل أولًا</span>'}</td></tr>`).join('')}</tbody></table></div>`}
 
@@ -1044,7 +1061,7 @@ D.dirs.push(...S.dirs);D.depts.push(...S.depts);D.people.push(...S.people);D.loc
 log('تحميل بيانات تجريبية');save();render();toast('جارٍ رفع البيانات التجريبية، قد يستغرق ذلك دقيقة…',8000);setTimeout(()=>syncQ.then(()=>{if(syncState===0)toast('اكتمل رفع البيانات التجريبية')}),700)},'تحميل'),
 wipe:()=>ask('حذف كل الجولات والهيكل وقوائم التدقيق والمكلّفين في كل الدوائر نهائيًا؟ يبقى المستخدمون والإعدادات العامة. لا يمكن التراجع إلا من نسخة احتياطية.',async()=>{toast('جارٍ حذف الصور من التخزين…',30000);let pr={n:0,bad:0};try{pr=await purgePhotos(D.rounds,D.dirs.map(d=>d.id))}catch(e){pr.bad=1}const n=D.rounds.length;D.rounds=[];D.locs=[];D.depts=[];D.dirs=[];D.people=[];D.tpls=[];ui.sc={dir:'',dept:'',loc:''};log(`إفراغ البيانات: حذف ${n} جولة والهيكل و${phN(pr.n)}`);save();go('settings');toast(pr.bad?'جارٍ حذف البيانات، لكن تعذّر حذف بعض الصور من التخزين':`جارٍ حذف البيانات… (حُذفت ${phN(pr.n)})`,6000)},'حذف الكل'),
 refresh:()=>refresh(false),
-copylink:()=>{const t=location.href.split('#')[0];try{navigator.clipboard.writeText(t).then(()=>toast('نُسخ الرابط'),()=>toast(t))}catch(e){toast(t)}},
+copylink:()=>{const t=location.origin+location.pathname;try{navigator.clipboard.writeText(t).then(()=>toast('نُسخ الرابط'),()=>toast(t))}catch(e){toast(t)}},
 logout:()=>ask('تسجيل الخروج من النظام؟',async()=>{await syncQ;await sb.auth.signOut();D=null;authMode='login';renderLogin()},'خروج')};
 
 
