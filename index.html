@@ -6,6 +6,12 @@
 <title>نظام جولات التدقيق</title>
 <meta name="claude:search" content="تطبيق عربي لجولات التدقيق الداخلي والتفتيش الميداني: قوائم بنود يُعلَّم كل بند فيها مطابق أو مخالف أو لا ينطبق، مع ملاحظات وصور، وتكليف المخالفات لأشخاص ومتابعتها ونص بريد جاهز. يضم لوحات مؤشرات للجولة والمكان والقسم والدائرة، وتقارير للطباعة، وصلاحيات مدقق ومشاهد حسب الدائرة. يشبه تطبيقات التفتيش وقوائم التحقق.">
 <meta name="theme-color" content="#0b5d63">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="جولات التدقيق">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
@@ -48,6 +54,7 @@ img{max-width:100%}
 .sync{font-size:12px;opacity:.9;white-space:nowrap}.sync.s1{color:#ffd76a}.sync.s2{color:#ffb4ab;font-weight:600}
 .me{white-space:nowrap}
 .btn.wbtn{background:transparent;color:#fff;border-color:rgba(255,255,255,.4)}
+.top>.instm{display:none}
 .btn.wbtn:hover{border-color:#fff;background:rgba(255,255,255,.1)}
 .login{max-width:440px;margin:6vh auto 0}
 .login h1{font-size:28px}
@@ -230,8 +237,11 @@ label.f>*{color:var(--ink)}
 .top{padding-block:8px}
 .nav{position:fixed;bottom:0;left:0;right:0;background:var(--brand);justify-content:space-around;padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px));margin:0;z-index:30;box-shadow:0 -4px 16px rgba(0,0,0,.12)}
 .nav button{flex-direction:column;gap:2px;font-size:12px;padding:6px 8px}
-.who{width:100%}
+.who{width:100%;flex-wrap:wrap;row-gap:6px}
 .who select{flex:1;max-width:none}
+.who:not(.lgi) [data-act=install]{display:none}
+.who.lgi{width:auto}
+.top>.instm{display:inline-flex;margin-inline-start:auto}
 .item{grid-template-columns:1.8em minmax(0,1fr)}
 .item .seg{grid-column:1/-1;grid-template-columns:repeat(4,minmax(0,1fr))}
 .det{grid-column:1/-1}
@@ -443,7 +453,7 @@ const ICON={dash:'<path d="M4 13h6V4H4zM14 20h6v-9h-6zM4 20h6v-4H4zM14 4v4h6V4z"
 const logo=()=>D.org.logo?`<img class="lg" src="${esc(D.org.logo)}" alt="">`:`<svg class="lg" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="rgba(255,255,255,.16)"/><rect x="10" y="8" width="16" height="21" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="14" y="6" width="8" height="4" rx="1.5" fill="#fff"/><path d="m13.5 19 3 3 6-6" fill="none" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
 function dirSw(){const ds=myDirs().filter(id=>IX.dir[id]);if(!ds.length)return '';const c=curDir();return ds.length>1?`<label class="vh" for="adir">الدائرة</label><select id="adir" data-adir>${ds.map(id=>`<option value="${id}" ${id===c?'selected':''}>${esc(IX.dir[id].name)}</option>`).join('')}</select>`:`<span class="dirnm">${esc(IX.dir[c].name)}</span>`}
 function renderHdr(){const u=me();const nav=[['dash','الرئيسية'],['rounds','الجولات'],['tasks','المهام'],['settings','الإعدادات']];const cur=ui.view==='round'||ui.view==='report'?'rounds':ui.view;
-hdr.innerHTML=`<div class="brand">${logo()}<span>${esc(D.org.name)}</span></div><nav class="nav" aria-label="التنقل">${nav.map(([v,t])=>`<button class="${cur===v?'on':''}" data-act="go" data-v="${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[v]}</svg><span>${t}</span></button>`).join('')}</nav><div class="who">${dirSw()}<span id="syncst" class="sync s${syncState}">${['محفوظ','جارٍ الحفظ…','لم يُحفظ'][syncState]}</span><span class="me">${esc(u.name)} · ${ROLE[u.role]||''}</span><button class="btn sm wbtn" data-act="logout">خروج</button></div>`}
+hdr.innerHTML=`<div class="brand">${logo()}<span>${esc(D.org.name)}</span></div>${isStandalone()?'':instBtn().replace('class="btn sm wbtn"','class="btn sm wbtn instm"')}<nav class="nav" aria-label="التنقل">${nav.map(([v,t])=>`<button class="${cur===v?'on':''}" data-act="go" data-v="${v}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICON[v]}</svg><span>${t}</span></button>`).join('')}</nav><div class="who">${dirSw()}<span id="syncst" class="sync s${syncState}">${['محفوظ','جارٍ الحفظ…','لم يُحفظ'][syncState]}</span><span class="me">${esc(u.name)} · ${ROLE[u.role]||''}</span>${instBtn()}<button class="btn sm wbtn" data-act="logout">خروج</button></div>`}
 
 /* ---------- shared bits ---------- */
 function scopeName(){const s=ui.sc;return s.loc?IX.loc[s.loc]?.name:s.dept?IX.dept[s.dept]?.name:IX.dir[s.dir]?.name||'—'}
@@ -670,6 +680,9 @@ stab:d=>{ui.stab=d.v;render()},
 add:d=>{if(d.k==='dir'){const nd={id:uid(),name:'دائرة جديدة'};D.dirs.push(nd);D.tpls.push(mkTpl(uid(),'السلامة والصحة المهنية',T1,nd.id),mkTpl(uid(),'المستودعات والتخزين',T2,nd.id));index();setDir(nd.id)}else if(d.k==='dept'){const nd={id:uid(),dir:d.p,name:'قسم جديد'};D.depts.push(nd);ui.deptOpen[nd.id]=1}else{D.locs.push({id:uid(),dept:d.p,name:'مكان جديد',owner:''});ui.deptOpen[d.p]=1}log('تعديل الهيكل: إضافة');save();render()},
 del:d=>{const k=d.k,id=d.id;if(k==='dir'&&D.depts.some(x=>x.dir===id))return toast('احذف أقسام الدائرة أولًا');if(k==='dept'&&D.locs.some(x=>x.dept===id))return toast('احذف أماكن القسم أولًا');if(k==='loc'&&D.rounds.some(r=>r.loc===id))return toast('لا يمكن حذف مكان له جولات مسجلة');const name=(IX[k][id]||{}).name;ask(`حذف «${name}»؟`,()=>{const key={dir:'dirs',dept:'depts',loc:'locs'}[k];D[key]=D[key].filter(x=>x.id!==id);if(k==='dir'){D.tpls=D.tpls.filter(t=>t.dir!==id);D.people=D.people.filter(p=>p.dir!==id);D.users.forEach(u=>{if((u.dirs||[]).includes(id))u.dirs=u.dirs.filter(x=>x!==id)})}log(`حذف «${name}» من الهيكل`);save();render()},'حذف')},
 tsel:d=>{ui.tpl=d.id;render()},
+install:async()=>{if(instEvt){const e=instEvt;instEvt=null;e.prompt();try{const r=await e.userChoice;if(r.outcome!=='accepted')instEvt=null}catch(x){}return}
+const ios=/iphone|ipad|ipod/i.test(navigator.userAgent),inapp=/FBAN|FBAV|Instagram|WhatsApp|Line\/|wv\)/i.test(navigator.userAgent);
+openModal(`<h2>تثبيت التطبيق</h2>${inapp?'<p class="c-nc">أنت تفتح الرابط من داخل تطبيق آخر (مثل واتساب). افتحه أولًا في متصفح Chrome من قائمة ⋮ ← «فتح في Chrome»، ثم ثبّته.</p>':''}${ios?`<ol style="line-height:1.9;padding-inline-start:20px"><li>افتح الرابط في متصفح <b>Safari</b>.</li><li>اضغط زر <b>المشاركة</b> (المربع والسهم للأعلى).</li><li>اختر <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«إضافة»</b>.</li></ol>`:`<ol style="line-height:1.9;padding-inline-start:20px"><li>افتح الرابط في متصفح <b>Chrome</b>.</li><li>اضغط زر القائمة <b>⋮</b> أعلى الشاشة.</li><li>اختر <b>«تثبيت التطبيق»</b> أو <b>«إضافة إلى الشاشة الرئيسية»</b> ثم <b>«تثبيت»</b>.</li></ol><p class="mute" style="font-size:14px">إذا ظهرت هذه الخطوات بدل نافذة التثبيت المباشرة، انتظر ثوانيَ بعد فتح الصفحة ثم اضغط الزر مرة أخرى.</p>`}<div class="row mt"><span class="sp"></span><button class="btn pri" data-act="mclose">تم</button></div>`)},
 lfreset:()=>{ui.lf={q:'',u:'',k:'',from:'',to:''};ui.lfN=200;render()},
 lfmore:()=>{ui.lfN+=200;render()},
 tnew:()=>{if(!ui.dir)return toast('أضف دائرة أولًا');const t={id:uid(),dir:ui.dir,depts:null,name:'قائمة جديدة',secs:[{id:uid(),name:'المحور الأول',items:[{id:uid(),text:'بند جديد',w:1,crit:false}]}]};D.tpls.push(t);ui.tpl=t.id;log('إنشاء قائمة تدقيق جديدة');save();render()},
@@ -724,7 +737,14 @@ if(('logo' in d||'rlogo' in d)&&t.files[0]){const key='rlogo' in d?'rlogo':'logo
 });
 
 /* ---------- auth ---------- */
-const brandOnly=()=>{hdr.innerHTML=`<div class="brand">${D?logo():'<svg class="lg" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="rgba(255,255,255,.16)"/><rect x="10" y="8" width="16" height="21" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="14" y="6" width="8" height="4" rx="1.5" fill="#fff"/><path d="m13.5 19 3 3 6-6" fill="none" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<span>نظام جولات التدقيق</span></div>`};
+/* تثبيت كتطبيق على الهاتف */
+let instEvt=null;const isStandalone=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+const instBtn=()=>isStandalone()?'':'<button class="btn sm wbtn" data-act="install" title="تثبيت النظام كتطبيق على الهاتف أو الحاسوب"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="vertical-align:-3px;margin-inline-end:4px"><path d="M12 3v12"/><path d="m7 10 5 5 5-5"/><path d="M5 21h14"/></svg>تثبيت التطبيق</button>';
+const hdrInst=()=>{document.querySelectorAll('[data-act=install]').forEach(b=>b.remove());if(D&&me())renderHdr();else if(!isStandalone()&&!hdr.querySelector('[data-act=install]'))hdr.insertAdjacentHTML('beforeend',`<div class="who lgi" style="margin-inline-start:auto">${instBtn()}</div>`)};
+window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();instEvt=e});
+window.addEventListener('appinstalled',()=>{instEvt=null;toast('تم تثبيت التطبيق، ستجده على الشاشة الرئيسية');try{hdrInst()}catch(e){}});
+if('serviceWorker' in navigator)window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+const brandOnly=()=>{hdr.innerHTML=`<div class="brand">${D?logo():'<svg class="lg" viewBox="0 0 36 36" aria-hidden="true"><rect width="36" height="36" rx="9" fill="rgba(255,255,255,.16)"/><rect x="10" y="8" width="16" height="21" rx="2.5" fill="none" stroke="#fff" stroke-width="2"/><rect x="14" y="6" width="8" height="4" rx="1.5" fill="#fff"/><path d="m13.5 19 3 3 6-6" fill="none" stroke="#ffd76a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>'}<span>نظام جولات التدقيق</span></div>`;if(!isStandalone())hdr.insertAdjacentHTML('beforeend',`<div class="who lgi" style="margin-inline-start:auto">${instBtn()}</div>`)};
 function renderLogin(msg){brandOnly();const m=authMode;
 const title={login:'تسجيل الدخول',signup:'إنشاء حساب جديد',forgot:'استعادة كلمة السر',setpass:'تعيين كلمة سر جديدة'}[m];
 app.innerHTML=`<div class="login card"><h1>${title}</h1>${msg?`<p class="panel" role="status">${esc(msg)}</p>`:''}<form id="authf" class="grid" novalidate>
