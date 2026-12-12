@@ -170,6 +170,10 @@ label.f>*{color:var(--ink);font-weight:400}
 .kpi .k{font-size:13px;color:var(--mute);font-weight:500}
 .kpi .v{font-size:30px;font-weight:700;line-height:1.25;font-variant-numeric:tabular-nums}
 .kpi .d{font-size:12px;color:var(--mute)}
+button.kpi{font:inherit;color:inherit;text-align:start;width:100%;display:block;cursor:pointer;transition:border-color .15s,box-shadow .15s,transform .15s}
+button.kpi:hover{border-color:var(--b2);box-shadow:0 6px 18px rgba(16,24,40,.10);transform:translateY(-1px)}
+button.kpi:focus-visible{outline:3px solid color-mix(in srgb,var(--b2) 45%,transparent);outline-offset:2px}
+button.kpi .k::after{content:' ‹';opacity:.55}
 .c-ok{color:var(--ok)}.c-nc{color:var(--nc)}.c-warn,.c-p50{color:var(--warn)}.c-na{color:var(--na)}.c-p75{color:color-mix(in srgb,var(--ok) 60%,var(--warn))}
 .fig{position:relative;min-height:280px}
 .fig>svg{position:absolute;inset:0;width:100%;height:100%;direction:ltr}
@@ -849,11 +853,11 @@ const tabBody=tab==='weak'?(top.length?`<div class="scroll"><table class="tbl st
 :roundsTable(recent);
 const u=me();return `${u?`<div class="hello noprint"><span class="av" aria-hidden="true">${esc((u.name||'?').trim().charAt(0))}</span><span>مرحبًا، <b>${esc(u.name)}</b><small>${ROLE[u.role]||''}</small></span></div>`:''}${pageHead('لوحة المؤشرات',finding,`${scopeSel()}<button class="btn" data-act="print">طباعة</button>`,crumbs())}
 <div class="kpis">
-<div class="kpi ${pctC(c.now)}"><div class="k">نسبة المطابقة الحالية</div><div class="v c-${pctC(c.now)}">${pTxt(c.now)}</div><div class="d">${d==null?'لا توجد جولة سابقة للمقارنة':`${d>0?'▲':d<0?'▼':'='} ${Math.abs(d)} عن الجولات السابقة`}</div></div>
-<div class="kpi br"><div class="k">الجولات المكتملة</div><div class="v">${rs.length}</div><div class="d">في ${locsN} ${locsN>2&&locsN<11?'أماكن':'مكان'}${all.length>rs.length?` · ${all.length-rs.length} مسودة`:''}</div></div>
-<div class="kpi ${open.length?'warn':''}"><div class="k">ملاحظات مفتوحة</div><div class="v ${open.length?'c-warn':''}">${open.length}</div><div class="d">${crit?`<b class="c-nc">${crit} حرجة</b>`:'لا توجد مخالفات حرجة مفتوحة'}</div></div>
-<div class="kpi ${od.length?'nc':''}"><div class="k">إجراءات متأخرة</div><div class="v ${od.length?'c-nc':''}">${od.length}</div><div class="d">تجاوزت موعد التصحيح</div></div>
-<div class="kpi ok"><div class="k">نسبة إغلاق الملاحظات</div><div class="v">${acts.length?Math.round(closed/acts.length*100)+'%':'—'}</div><div class="d">${closed} من ${acts.length} ملاحظة</div></div></div>
+<button type="button" data-act="kgo" data-v="dash" data-f="weak" title="عرض أضعف البنود" class="kpi ${pctC(c.now)}"><div class="k">نسبة المطابقة الحالية</div><div class="v c-${pctC(c.now)}">${pTxt(c.now)}</div><div class="d">${d==null?'لا توجد جولة سابقة للمقارنة':`${d>0?'▲':d<0?'▼':'='} ${Math.abs(d)} عن الجولات السابقة`}</div></button>
+<button type="button" data-act="kgo" data-v="rounds" data-f="all" title="عرض الجولات" class="kpi br"><div class="k">الجولات المكتملة</div><div class="v">${rs.length}</div><div class="d">في ${locsN} ${locsN>2&&locsN<11?'أماكن':'مكان'}${all.length>rs.length?` · ${all.length-rs.length} مسودة`:''}</div></button>
+<button type="button" data-act="kgo" data-v="tasks" data-f="active" title="عرض الملاحظات غير المغلقة" class="kpi ${open.length?'warn':''}"><div class="k">ملاحظات مفتوحة</div><div class="v ${open.length?'c-warn':''}">${open.length}</div><div class="d">${crit?`<b class="c-nc">${crit} حرجة</b>`:'لا توجد مخالفات حرجة مفتوحة'}</div></button>
+<button type="button" data-act="kgo" data-v="tasks" data-f="late" title="عرض الإجراءات المتأخرة" class="kpi ${od.length?'nc':''}"><div class="k">إجراءات متأخرة</div><div class="v ${od.length?'c-nc':''}">${od.length}</div><div class="d">تجاوزت موعد التصحيح</div></button>
+<button type="button" data-act="kgo" data-v="tasks" data-f="closed" title="عرض الإجراءات المغلقة" class="kpi ok"><div class="k">نسبة إغلاق الملاحظات</div><div class="v">${acts.length?Math.round(closed/acts.length*100)+'%':'—'}</div><div class="d">${closed} من ${acts.length} ملاحظة</div></button></div>
 <div class="dgrid"><section class="card"><div class="ch"><h2>تطور نسبة المطابقة</h2><span class="sp"></span><span class="mute sm-t">آخر 7 أشهر</span></div><div class="fig"><svg id="trend" role="img" aria-label="منحنى نسبة المطابقة خلال آخر سبعة أشهر"></svg></div></section>
 <section class="card"><div class="ch"><h2>${kidT}</h2><span class="sp"></span><span class="mute sm-t">${kids.length}</span></div><div class="rows">${kShow.map(k=>`<button class="rw" data-act="${k.act}" data-lvl="${k.lvl||''}" data-id="${k.id}"><span class="nm">${esc(k.name)}<small>${esc(k.sub)}</small></span>${bar(k.pct)}<span class="pc c-${pctC(k.pct)}">${pTxt(k.pct)}</span></button>`).join('')||'<p class="empty">لا توجد بيانات</p>'}</div>${kids.length>KN?`<button class="lnk noprint" data-act="kall">${ui.kAll?'عرض أقل':`عرض الكل (${kids.length})`}</button>`:''}</section></div>
 <section class="card np mt">${tabsX([['weak',sc.loc?'المخالفات المتكررة':'أضعف البنود',top.length],['follow','متابعة الإجراءات',open.length],['recent','آخر الجولات',null]],tab,'dtab')}${tabBody}${tab==='recent'?`<div class="pager noprint"><span class="sp"></span><button class="lnk" data-act="go" data-v="rounds">كل الجولات ‹</button></div>`:''}</section>
@@ -1041,6 +1045,7 @@ crumb:d=>{const s=ui.sc;if(d.l==='dir')ui.sc={dir:s.dir,dept:'',loc:''};else ui.
 drill:d=>{if(d.lvl==='dept')ui.sc={dir:IX.dept[d.id].dir,dept:d.id,loc:''};else{const p=P(d.id);ui.sc={dir:p.dir.id,dept:p.dept.id,loc:d.id}}render();window.scrollTo(0,0)},
 'open-round':d=>{ui.rid=d.id;ui.filt='all';ui.open={};ui.naOpen={};ui.secClosed={};ui.rsec=null;go('round')},
 dtab:d=>{ui.dtab=d.v;render()},
+kgo:d=>{if(d.v==='dash'){ui.dtab=d.f;render();const t=document.querySelector('.tabsx');if(t)t.closest('section').scrollIntoView({behavior:'smooth',block:'start'});return}if(d.v==='tasks'){ui.tf.st=d.f;ui.tf.who='';ui.tpage=0}if(d.v==='rounds'){ui.rf=d.f;ui.rq='';ui.rpage=0}go(d.v)},
 kall:()=>{ui.kAll=!ui.kAll;render()},
 rftab:d=>{ui.rf=d.v;ui.rpage=0;render()},
 rpage:d=>{ui.rpage=+d.v;render();document.querySelector('.card.np')?.scrollIntoView({block:'start',behavior:'smooth'})},
