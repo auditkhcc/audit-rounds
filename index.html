@@ -296,6 +296,33 @@ label.f>*{color:var(--ink);font-weight:400}
 .smenu b{display:block;font-weight:600;font-size:14px}
 .smenu small{display:none}
 .tabs{display:flex;flex-wrap:wrap;gap:6px;margin:0 0 14px}
+/* ---------- searchable dropdown ---------- */
+.ss-n{position:absolute!important;opacity:0!important;pointer-events:none!important;width:1px!important;height:1px!important;min-height:0!important;padding:0!important;border:0!important}
+.ssb{display:flex;align-items:center;gap:8px;width:100%;min-height:40px;border:1px solid var(--line);background:var(--bg);border-radius:10px;padding:7px 11px;cursor:pointer;text-align:start;font-size:15px}
+.ssb:hover{border-color:var(--b2)}
+.ssb[aria-expanded=true]{border-color:var(--b2);box-shadow:0 0 0 3px color-mix(in srgb,var(--b2) 18%,transparent)}
+.ssb:disabled{background:var(--panel);opacity:.85;cursor:not-allowed}
+.ssb .ssv{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ssb .ssv small{color:var(--mute);font-size:12px;margin-inline-start:6px}
+.ssb::after{content:'';width:8px;height:8px;border:solid var(--mute);border-width:0 2px 2px 0;transform:translateY(-2px) rotate(45deg);flex:none}
+.ssw{position:relative;display:block}
+.scope .ssw{flex:1 1 150px;min-width:150px}
+.toolbar .ssw{flex:1 1 160px;max-width:240px}
+.toolbar .scope .ssw{max-width:none;min-width:0}
+#ssp{position:fixed;z-index:70;background:var(--bg);border:1px solid var(--line);border-radius:12px;box-shadow:0 12px 32px rgba(16,24,40,.18);display:flex;flex-direction:column;overflow:hidden}
+#ssp[hidden]{display:none}
+#ssp .ssq{border:0;border-bottom:1px solid var(--line);border-radius:0;box-shadow:none;min-height:46px;padding:10px 14px}
+#ssp .ssl{overflow:auto;padding:6px;overscroll-behavior:contain}
+#ssp .sso{display:flex;align-items:baseline;gap:8px;width:100%;text-align:start;background:none;border:0;border-radius:8px;padding:9px 10px;cursor:pointer;font-size:15px;line-height:1.4}
+#ssp .sso small{color:var(--mute);font-size:12px;margin-inline-start:auto;white-space:nowrap}
+#ssp .sso.act{background:var(--hov)}
+#ssp .sso.on{color:var(--b2);font-weight:600}
+#ssp .sso.on::before{content:'✓';font-weight:700}
+#ssp .ssn{padding:14px;color:var(--mute);text-align:center;margin:0}
+.snsel,.mdsel{display:none}
+.tsecbar{display:flex;gap:8px;align-items:center;margin-bottom:14px}
+.tsecbar>.ssw{flex:1 1 auto}
+
 .pill{border:1px solid var(--line);background:var(--bg);border-radius:30px;padding:5px 14px;min-height:36px;cursor:pointer;white-space:nowrap;font-weight:500;font-size:14px;display:inline-flex;gap:6px;align-items:center}
 .pill:hover{border-color:var(--b2)}
 .pill.on{background:var(--b2);color:light-dark(#fff,#062b2e);border-color:var(--b2)}
@@ -426,6 +453,13 @@ main{padding:18px 14px 96px}
 .loct tbody tr:last-child{border-bottom:0}
 .loct td{padding:0;border:0!important}
 .loct td:first-child{grid-column:1/-1}
+.snsel{display:block;margin-top:8px}
+.snav .snl{display:none}
+.mdsel{display:block;flex:1 1 100%;order:1}
+.mdl{flex-wrap:wrap;overflow:visible}
+.mdl .mdi{display:none}
+.toolbar .ssw{max-width:none;flex:1 1 100%}
+.toolbar .scope .ssw{flex:1 1 0}
 }
 @media(max-width:600px){table{font-size:13px}th,td{padding:6px 4px}.stack thead{display:none}.stack tr{display:grid;padding:10px 12px;border-bottom:1px solid var(--line)}.stack td{display:grid;grid-template-columns:5.5em minmax(0,1fr);gap:2px 10px;align-items:baseline;border:0;padding:4px 0;text-align:start}.stack td>*{grid-column:2;justify-self:start}.stack td::before{content:attr(data-l);color:var(--mute);font-weight:500}.stack td select{justify-self:stretch}.stack td:empty{display:none}}
 @media print{
@@ -789,6 +823,7 @@ function pager(total,page,act){const pages=Math.max(1,Math.ceil(total/PG));if(to
 let nums=[];for(let i=0;i<pages;i++)if(i===0||i===pages-1||Math.abs(i-p)<=1)nums.push(i);else if(nums[nums.length-1]!=='…')nums.push('…');
 return `<div class="pager noprint"><span>${from}–${to} من ${total}</span><div class="pg"><button data-act="${act}" data-v="${p-1}" ${p?'':'disabled'} aria-label="السابق">›</button>${nums.map(i=>i==='…'?'<span style="padding:6px 2px">…</span>':`<button class="${i===p?'on':''}" data-act="${act}" data-v="${i}">${i+1}</button>`).join('')}<button data-act="${act}" data-v="${p+1}" ${p<pages-1?'':'disabled'} aria-label="التالي">‹</button></div></div>`}
 const pageOf=(arr,page)=>{const pages=Math.max(1,Math.ceil(arr.length/PG)),p=Math.min(Math.max(0,page|0),pages-1);return arr.slice(p*PG,(p+1)*PG)};
+const pickSel=(id,lab,items,cur,act)=>`<label class="vh" for="${id}">${lab}</label><select id="${id}" data-ss data-pick="${act}">${items.map(x=>`<option value="${x.v}"${x.v===cur?' selected':''}${x.s!=null?` data-sub="${esc(x.s)}"`:''}>${esc(x.t)}</option>`).join('')}</select>`;
 const pctB=p=>`<span class="pct ${pctC(p)}">${pTxt(p)}</span>`;
 
 /* ---------- dashboard ---------- */
@@ -851,7 +886,7 @@ return `<section class="card sec" id="sec-${sec.id}"><div class="sech"><span cla
 ${solo?`<div class="secf noprint">${ed?`<button class="lnk" data-act="additem" data-sec="${sec.id}">+ إضافة بند لهذا المحور</button>`:''}<span class="sp"></span>${prev?`<button class="btn sm" data-act="rsec" data-id="${prev.id}" data-top="1">› ${esc(prev.name)}</button>`:''}${next?`<button class="btn sm pri" data-act="rsec" data-id="${next.id}" data-top="1">المحور التالي: ${esc(next.name)} ‹</button>`:''}</div>`:''}</section>`};
 const body=f==='all'?(cur?secCard(cur,true):''):r.secs.map(x=>secCard(x,false)).join('')||`<div class="card"><p class="empty">${f==='nc'?'لا توجد ملاحظات في هذه الجولة':'كل البنود مقيّمة'}</p></div>`;
 const hist=D.log.filter(l=>l.ref===r.id);
-const snav=`<aside class="card snav noprint"><div class="seg3" role="group" aria-label="تصفية البنود">${[['all','المحاور'],['nc',`الملاحظات ${s.f}`],['pend',`غير المقيّمة ${s.pend}`]].map(([v,t])=>`<button class="${f===v?'on':''}" data-act="filt" data-v="${v}">${t}</button>`).join('')}</div><h3>محاور القائمة (${r.secs.length})</h3><div class="snl">${r.secs.map(sec=>{const ss=secScore(r,sec),dn=sec.items.filter(it=>(r.res[it.id]||{}).r).length,full=dn===sec.items.length;return `<button class="sn ${f==='all'&&cur===sec?'on':''}" data-act="rsec" data-id="${sec.id}"><span class="snn">${esc(sec.name)}</span><small>${full?'<span class="ck">✓</span> ':''}${dn}/${sec.items.length}${ss.pct!=null?` · ${ss.pct}%`:''}</small>${bar(sec.items.length?dn/sec.items.length*100:0,full?'ok':'pr')}</button>`}).join('')}</div></aside>`;
+const snav=`<aside class="card snav noprint"><div class="seg3" role="group" aria-label="تصفية البنود">${[['all','المحاور'],['nc',`الملاحظات ${s.f}`],['pend',`غير المقيّمة ${s.pend}`]].map(([v,t])=>`<button class="${f===v?'on':''}" data-act="filt" data-v="${v}">${t}</button>`).join('')}</div><div class="snsel">${pickSel('rsec-sel','المحور',(f==='all'?[]:[{v:'',t:'اختر محورًا للانتقال إليه…'}]).concat(r.secs.map((sec,i)=>{const ss=secScore(r,sec),dn=sec.items.filter(it=>(r.res[it.id]||{}).r).length;return {v:sec.id,t:`${i+1}. ${sec.name}`,s:`${dn}/${sec.items.length}${ss.pct!=null?` · ${ss.pct}%`:''}`}})),f==='all'&&cur?cur.id:'','rsec')}</div><h3>محاور القائمة (${r.secs.length})</h3><div class="snl">${r.secs.map(sec=>{const ss=secScore(r,sec),dn=sec.items.filter(it=>(r.res[it.id]||{}).r).length,full=dn===sec.items.length;return `<button class="sn ${f==='all'&&cur===sec?'on':''}" data-act="rsec" data-id="${sec.id}"><span class="snn">${esc(sec.name)}</span><small>${full?'<span class="ck">✓</span> ':''}${dn}/${sec.items.length}${ss.pct!=null?` · ${ss.pct}%`:''}</small>${bar(sec.items.length?dn/sec.items.length*100:0,full?'ok':'pr')}</button>`}).join('')}</div></aside>`;
 return `<div class="noprint crumbs"><button data-act="go" data-v="rounds">الجولات</button><span>‹</span><span>${esc(r.no)}</span></div>
 <section class="card"><div class="rhead"><svg viewBox="0 0 120 120" class="ring" role="img" aria-label="نسبة المطابقة ${pTxt(s.pct)}"><circle cx="60" cy="60" r="52" class="rt"/><circle cx="60" cy="60" r="52" class="rv ${pctC(s.pct)}" stroke-dasharray="${dash} ${C}" transform="rotate(-90 60 60)"/><text x="60" y="64" text-anchor="middle" class="rp">${pTxt(s.pct)}</text><text x="60" y="86" text-anchor="middle" class="rg">${g.t}</text></svg>
 <div><div class="row" style="gap:8px"><h1 style="margin:0">${esc(p.loc.name)}</h1>${chip(r.status,RST[r.status])}</div><div class="meta mt" style="margin-top:6px"><span>${esc(p.dept.name)}</span><span>التاريخ <b>${fd(r.date)}</b></span><span>المدقق <b>${esc(IX.user[r.aud]?.name||'')}</b></span><span>القائمة <b>${esc(r.tplName)}</b></span><span>رقم <b>${esc(r.no)}</b></span></div>
@@ -893,7 +928,7 @@ function sStruct(){const d=IX.dir[ui.dir];if(!d)return `<div class="card"><p cla
 const deps=D.depts.filter(x=>x.dir===d.id);let dp=deps.find(x=>x.id===ui.sdept)||deps[0];if(dp)ui.sdept=dp.id;
 const locs=dp?D.locs.filter(l=>l.dept===dp.id):[];
 return `<section class="card"><div class="ch"><div style="flex:1 1 260px"><label class="f" for="rn-${d.id}">اسم الدائرة<input id="rn-${d.id}" class="big" value="${esc(d.name)}" data-ren="dir" data-id="${d.id}"></label></div><div class="row" style="align-self:flex-end"><button class="btn" data-act="add" data-k="dir">+ دائرة جديدة</button><button class="btn dan" data-act="del" data-k="dir" data-id="${d.id}">حذف الدائرة</button></div></div><p class="mute sm-t" style="margin:0">للتبديل بين الدوائر استخدم قائمة «الدائرة الحالية» في القائمة الجانبية. لكل مكان مسؤول يُكلَّف تلقائيًا بمخالفاته.</p></section>
-<section class="card np mt"><div class="md"><div class="mdl"><div class="lh">الأقسام (${deps.length})</div>${deps.map(x=>`<button class="mdi ${x===dp?'on':''}" data-act="sdept" data-id="${x.id}"><b>${esc(x.name)}</b><small>${nLoc(D.locs.filter(l=>l.dept===x.id).length)}</small></button>`).join('')}<button class="btn sm" data-act="add" data-k="dept" data-p="${d.id}">+ إضافة قسم</button></div>
+<section class="card np mt"><div class="md"><div class="mdl"><div class="lh">الأقسام (${deps.length})</div>${deps.length?`<div class="mdsel">${pickSel('sdept-m','القسم',deps.map(x=>({v:x.id,t:x.name,s:nLoc(D.locs.filter(l=>l.dept===x.id).length)})),dp&&dp.id,'sdept')}</div>`:''}${deps.map(x=>`<button class="mdi ${x===dp?'on':''}" data-act="sdept" data-id="${x.id}"><b>${esc(x.name)}</b><small>${nLoc(D.locs.filter(l=>l.dept===x.id).length)}</small></button>`).join('')}<button class="btn sm" data-act="add" data-k="dept" data-p="${d.id}">+ إضافة قسم</button></div>
 <div class="mdr">${dp?`<div class="ch"><div style="flex:1 1 240px"><label class="f" for="rn-${dp.id}">اسم القسم<input id="rn-${dp.id}" class="big" value="${esc(dp.name)}" data-ren="dept" data-id="${dp.id}"></label></div><button class="btn sm dan" style="align-self:flex-end" data-act="del" data-k="dept" data-id="${dp.id}">حذف القسم</button></div>
 <h3 class="mt">أماكن القسم <span class="mute">(${locs.length})</span></h3>${locs.length?`<div class="scroll"><table class="tbl loct"><thead><tr><th>اسم المكان</th><th>المسؤول عن التصحيح</th><th></th></tr></thead><tbody>${locs.map(l=>`<tr><td><label class="vh" for="rn-${l.id}">اسم المكان</label><input id="rn-${l.id}" value="${esc(l.name)}" data-ren="loc" data-id="${l.id}"></td><td><label class="vh" for="ow-${l.id}">المسؤول</label><select id="ow-${l.id}" data-own="${l.id}"><option value="">بدون مسؤول</option>${dirPeople(d.id).map(p=>`<option value="${p.id}" ${l.owner===p.id?'selected':''}>${esc(p.name)}</option>`).join('')}</select></td><td class="num"><button class="btn sm ghost dan" data-act="del" data-k="loc" data-id="${l.id}">حذف</button></td></tr>`).join('')}</tbody></table></div>`:'<p class="mute">لا توجد أماكن في هذا القسم بعد.</p>'}<button class="btn sm mt" data-act="add" data-k="loc" data-p="${dp.id}">+ إضافة مكان</button>`:'<p class="empty">أضف أول قسم لهذه الدائرة من القائمة الجانبية.</p>'}</div></div></section>`}
 function tplLinks(t){const deps=D.depts.filter(x=>x.dir===t.dir),all=!t.depts,on=id=>all||t.depts.includes(id),n=all?deps.length:deps.filter(x=>t.depts.includes(x.id)).length;
@@ -904,15 +939,15 @@ return `<div class="row"><h2 style="margin:0">مكتبة قوائم التدقي
 <div class="libg">${TLIB.map(e=>{const [n,c]=cnt(e),ex=have.has(e.name),m=libDept(e,deps);return `<div class="libc"><label class="chk" style="white-space:normal;align-items:flex-start"><input type="checkbox" data-lb="${e.k}" ${m&&!ex?'checked':''} style="margin-top:3px"> <span><b>${esc(e.name)}</b>${ex?'<span class="tag">موجودة مسبقًا</span>':''}<br><span class="mute sm-t">${esc(e.d)} · ${n} بندًا منها ${c} حرجة</span></span></label><label class="f" for="lbd-${e.k}">ربطها بـ<select id="lbd-${e.k}"><option value="">كل الأقسام</option>${deps.map(dp=>`<option value="${dp.id}" ${dp.id===m?'selected':''}>${esc(dp.name)}</option>`).join('')}</select></label><details><summary>عرض البنود (${e.secs.length} محاور)</summary>${e.secs.map(([sn,its])=>`<p style="margin:8px 0 2px"><b>${esc(sn)}</b></p><ul>${its.map(t=>`<li>${esc(t.replace(/^!/,''))}${t[0]==='!'?' <span class="tag crit">حرج</span>':''}</li>`).join('')}</ul>`).join('')}</details></div>`}).join('')}</div>
 <div class="mfoot"><span class="mute sm-t" id="lib-n"></span><span class="sp"></span><button class="btn" data-act="mclose">إلغاء</button><button class="btn pri" data-act="tlib-ok">إضافة المحدد</button></div>`}
 function sTpl(){const ts=dirTpls(ui.dir);const t=ts.find(x=>x.id===ui.tpl)||ts[0];
-const list=`<div class="mdl"><div class="lh">القوائم (${ts.length})</div>${ts.map(x=>{const n=x.secs.reduce((a,s)=>a+s.items.length,0),dn=x.depts?x.depts.length:0;return `<button class="mdi ${t&&x.id===t.id?'on':''}" data-act="tsel" data-id="${x.id}"><b>${esc(x.name)}</b><small>${n} بندًا · ${x.depts?(dn?dn+(dn===1?' قسم':' أقسام'):'غير مرتبطة'):'كل الأقسام'}</small></button>`}).join('')}<button class="btn sm pri" data-act="tlib">مكتبة القوائم الجاهزة</button><button class="btn sm" data-act="tnew">+ قائمة فارغة</button></div>`;
+const list=`<div class="mdl"><div class="lh">القوائم (${ts.length})</div>${ts.length?`<div class="mdsel">${pickSel('tsel-m','قائمة التدقيق',ts.map(x=>({v:x.id,t:x.name,s:x.secs.reduce((a,s)=>a+s.items.length,0)+' بندًا'})),t&&t.id,'tsel')}</div>`:''}${ts.map(x=>{const n=x.secs.reduce((a,s)=>a+s.items.length,0),dn=x.depts?x.depts.length:0;return `<button class="mdi ${t&&x.id===t.id?'on':''}" data-act="tsel" data-id="${x.id}"><b>${esc(x.name)}</b><small>${n} بندًا · ${x.depts?(dn?dn+(dn===1?' قسم':' أقسام'):'غير مرتبطة'):'كل الأقسام'}</small></button>`}).join('')}<button class="btn sm pri" data-act="tlib">مكتبة القوائم الجاهزة</button><button class="btn sm" data-act="tnew">+ قائمة فارغة</button></div>`;
 if(!t)return `<section class="card np"><div class="md">${list}<div class="mdr"><p class="empty">لا توجد قوائم في هذه الدائرة. ابدأ من «مكتبة القوائم الجاهزة».</p></div></div></section>`;ui.tpl=t.id;
 let sec=t.secs.find(x=>x.id===ui.tsec)||t.secs[0];if(sec)ui.tsec=sec.id;
 return `<section class="card np"><div class="md">${list}<div class="mdr">
 <div class="ch"><div style="flex:1 1 260px"><label class="f" for="tn">اسم القائمة<input id="tn" class="big" data-tn value="${esc(t.name)}"></label></div><div class="row" style="align-self:flex-end"><button class="btn sm" data-act="tcopy">نسخ</button><button class="btn sm dan" data-act="tdelt">حذف القائمة</button></div></div>
 ${tplLinks(t)}
 <p class="mute sm-t mt">التعديل يُطبَّق على الجولات الجديدة فقط، والجولات السابقة تحتفظ بنسختها. البند الحرج وزنه أعلى، ووجود مخالفة حرجة يمنع تقييم «ممتاز».</p>
-<h3 class="mt">المحاور</h3><div class="tabs">${t.secs.map(s=>`<button class="pill ${s===sec?'on':''}" data-act="tsec" data-id="${s.id}">${esc(s.name)} <span class="cnt">${s.items.length}</span></button>`).join('')}<button class="pill add" data-act="tadd" data-k="sec">+ محور</button></div>
-${sec?`<div class="panel"><div class="row"><label class="vh" for="sn-${sec.id}">اسم المحور</label><input id="sn-${sec.id}" class="big" data-sn="${sec.id}" value="${esc(sec.name)}" style="flex:1"><button class="btn sm ghost dan" data-act="tdel" data-k="sec" data-id="${sec.id}">حذف المحور</button></div>
+<h3 class="mt">المحاور <span class="mute">(${t.secs.length})</span></h3><div class="tsecbar">${t.secs.length?pickSel('tsec-sel','المحور',t.secs.map((s,i)=>({v:s.id,t:`${i+1}. ${s.name}`,s:`${s.items.length} ${s.items.length>2&&s.items.length<11?'بنود':'بندًا'}`})),sec&&sec.id,'tsec'):''}<button class="btn" data-act="tadd" data-k="sec">+ محور</button></div>
+${sec?`<div class="panel"><div class="row"><label class="vh" for="sn-${sec.id}">اسم المحور</label><input id="sn-${sec.id}" class="big" data-sn="${sec.id}" value="${esc(sec.name)}" style="flex:1 1 220px"><button class="btn sm ghost dan" data-act="tdel" data-k="sec" data-id="${sec.id}">حذف المحور</button></div>
 <div class="mt"><div class="titem mute sm-t" style="border:0;padding:0" aria-hidden="true"><span></span><span>نص البند</span><span>الوزن</span><span></span><span></span></div>${sec.items.map((it,i)=>`<div class="titem"><span class="no">${i+1}</span><label class="f" for="ix-${it.id}"><span class="vh">نص البند</span><textarea id="ix-${it.id}" data-itx="${it.id}" rows="1">${esc(it.text)}</textarea></label><label class="f" for="iw-${it.id}" title="الوزن"><span class="vh">الوزن</span><input id="iw-${it.id}" type="number" min="1" max="5" data-iw="${it.id}" value="${+it.w||1}"></label><label class="chk"><input type="checkbox" data-ic="${it.id}" ${it.crit?'checked':''}> حرج</label><button class="btn sm ghost dan" data-act="tdel" data-k="item" data-id="${it.id}" aria-label="حذف البند">حذف</button></div>`).join('')||'<p class="mute">لا توجد بنود في هذا المحور.</p>'}</div>
 <button class="btn sm mt" data-act="tadd" data-k="item" data-p="${sec.id}">+ إضافة بند</button></div>`:'<p class="mute">أضف أول محور للقائمة.</p>'}
 </div></div></section>`}
@@ -1066,12 +1101,43 @@ logout:()=>ask('تسجيل الخروج من النظام؟',async()=>{await syn
 
 
 /* ---------- events ---------- */
+/* ---------- searchable dropdown: wraps native selects, keeps their change handlers ---------- */
+const SS_Q='select[data-ss],#sc-dept,#sc-loc,#tf-who,#nr-dept,#nr-loc,#nr-tpl,#ai-sec,#m-who,select[data-own],select[data-fld="asg"]';
+const ssNz=s=>String(s||'').normalize('NFKD').replace(/[\u064B-\u065F\u0670\u0640]/g,'').replace(/[أإآ]/g,'ا').replace(/ة/g,'ه').replace(/ى/g,'ي').toLowerCase().trim();
+let ssCur=null,ssAct=-1;const ssP=document.createElement('div');ssP.id='ssp';ssP.hidden=true;ssP.setAttribute('role','presentation');document.body.appendChild(ssP);
+function ssLabel(sel){const o=sel.options[sel.selectedIndex];return o?`${esc(o.text)}${o.dataset.sub?` <small>${esc(o.dataset.sub)}</small>`:''}`:'—'}
+function ssSync(sel){const b=sel._ssb;if(!b)return;const h=ssLabel(sel);const v=b.querySelector('.ssv');if(v.innerHTML!==h)v.innerHTML=h;if(b.disabled!==sel.disabled)b.disabled=sel.disabled}
+function ssWrap(sel){if(sel._ssb)return;const w=document.createElement('span');w.className='ssw';const b=document.createElement('button');b.type='button';b.className='ssb';b.id=(sel.id||'ss'+Math.random().toString(36).slice(2))+'-ss';b.setAttribute('aria-haspopup','listbox');b.setAttribute('aria-expanded','false');b.innerHTML='<span class="ssv"></span>';
+const lab=sel.id&&document.querySelector(`label[for="${sel.id}"]`);if(lab){b.setAttribute('aria-label',(lab.querySelector('.vh')||lab).textContent.trim()||lab.textContent.trim());lab.htmlFor=b.id}else if(sel.getAttribute('aria-label'))b.setAttribute('aria-label',sel.getAttribute('aria-label'));
+sel.parentNode.insertBefore(w,sel);w.appendChild(b);w.appendChild(sel);sel.classList.add('ss-n');sel.tabIndex=-1;sel.setAttribute('aria-hidden','true');sel._ssb=b;b._sel=sel;
+b.addEventListener('click',e=>{e.preventDefault();e.stopPropagation();ssCur===sel?ssClose():ssOpen(sel)});
+b.addEventListener('keydown',e=>{if(['ArrowDown','ArrowUp','Enter',' '].includes(e.key)&&ssCur!==sel){e.preventDefault();ssOpen(sel)}});
+const wasFocus=document.activeElement===sel;ssSync(sel);if(wasFocus)b.focus()}
+function ssScan(){document.querySelectorAll(SS_Q).forEach(ssWrap);document.querySelectorAll('select.ss-n').forEach(ssSync);if(ssCur&&!ssCur.isConnected)ssClose(true)}
+function ssPlace(){if(!ssCur)return;const r=ssCur._ssb.getBoundingClientRect(),vw=innerWidth,vh=innerHeight;if(vw<700){ssP.style.left='12px';ssP.style.right='12px';ssP.style.width='auto';const top=vh-r.bottom>320?r.bottom+4:Math.max(12,Math.round(vh*.08));ssP.style.top=top+'px';ssP.style.bottom='auto';ssP.style.maxHeight=Math.max(220,Math.min(Math.round(vh*.6),vh-top-90))+'px';return}
+const w=Math.min(Math.max(r.width,280),vw-24);let left=r.right-w;if(left<12)left=12;if(left+w>vw-12)left=vw-12-w;const below=vh-r.bottom-12,above=r.top-12,up=below<240&&above>below;
+ssP.style.right='auto';ssP.style.width=w+'px';ssP.style.left=left+'px';ssP.style.maxHeight=Math.min(360,up?above:below)+'px';if(up){ssP.style.top='auto';ssP.style.bottom=(vh-r.top+4)+'px'}else{ssP.style.bottom='auto';ssP.style.top=(r.bottom+4)+'px'}}
+function ssItems(){return [...ssP.querySelectorAll('.sso:not([hidden])')]}
+function ssMark(i){const it=ssItems();it.forEach(x=>x.classList.remove('act'));if(!it.length){ssAct=-1;return}ssAct=Math.max(0,Math.min(i,it.length-1));it[ssAct].classList.add('act');it[ssAct].scrollIntoView({block:'nearest'})}
+function ssOpen(sel){if(sel.disabled)return;ssClose(true);ssCur=sel;const opts=[...sel.options],many=opts.length>5||(sel.hasAttribute('data-ss')&&opts.length>2);
+ssP.innerHTML=`${many?'<input type="search" class="ssq" placeholder="ابحث…" aria-label="بحث في القائمة" autocomplete="off">':''}<div class="ssl" role="listbox">${opts.map((o,i)=>`<button type="button" role="option" class="sso${o.selected?' on':''}" data-i="${i}" aria-selected="${o.selected}" ${o.disabled?'disabled':''}><span>${esc(o.text)}</span>${o.dataset.sub?`<small>${esc(o.dataset.sub)}</small>`:''}</button>`).join('')}</div><p class="ssn" hidden>لا توجد نتائج</p>`;
+ssP.hidden=false;sel._ssb.setAttribute('aria-expanded','true');ssPlace();const q=ssP.querySelector('.ssq');const on=ssItems().findIndex(x=>x.classList.contains('on'));
+if(q&&innerWidth>=700)q.focus();else (ssItems()[Math.max(0,on)]||ssP).focus?.();ssMark(Math.max(0,on))}
+function ssClose(silent){if(!ssCur)return;const b=ssCur._ssb;ssCur=null;ssP.hidden=true;ssP.innerHTML='';if(b){b.setAttribute('aria-expanded','false');if(!silent&&b.isConnected)b.focus()}}
+function ssPick(i){const sel=ssCur;if(!sel)return;const o=sel.options[i];if(!o||o.disabled)return;const ch=sel.selectedIndex!==+i;ssClose();sel.selectedIndex=+i;ssSync(sel);if(ch)sel.dispatchEvent(new Event('change',{bubbles:true}))}
+ssP.addEventListener('click',e=>{const o=e.target.closest('.sso');if(o)ssPick(o.dataset.i)});
+ssP.addEventListener('input',e=>{if(!e.target.classList.contains('ssq'))return;const q=ssNz(e.target.value);let n=0;ssP.querySelectorAll('.sso').forEach(o=>{const hit=!q||ssNz(o.textContent).includes(q);o.hidden=!hit;if(hit)n++});ssP.querySelector('.ssn').hidden=!!n;ssMark(0)});
+ssP.addEventListener('keydown',e=>{if(e.key==='ArrowDown'){e.preventDefault();ssMark(ssAct+1)}else if(e.key==='ArrowUp'){e.preventDefault();ssMark(ssAct-1)}else if(e.key==='Enter'){e.preventDefault();const o=ssItems()[ssAct];if(o)ssPick(o.dataset.i)}else if(e.key==='Escape'){e.preventDefault();e.stopPropagation();ssClose()}else if(e.key==='Tab')ssClose(true)});
+document.addEventListener('pointerdown',e=>{if(ssCur&&!ssP.contains(e.target)&&!ssCur._ssb.contains(e.target))ssClose(true)},true);
+addEventListener('resize',ssPlace);document.addEventListener('scroll',e=>{if(ssCur&&!ssP.contains(e.target))ssPlace()},true);
+let ssQ=false;new MutationObserver(()=>{if(ssQ)return;ssQ=true;queueMicrotask(()=>{ssQ=false;ssScan()})}).observe(document.body,{childList:true,subtree:true});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const f=A[b.dataset.act];if(f){e.preventDefault();f(b.dataset,b)}});
 document.addEventListener('toggle',e=>{const g=e.target;if(!g.classList)return;if(g.classList.contains('nagrp'))ui.naOpen[g.dataset.sec]=g.open;else if(g.classList.contains('dept')&&g.dataset.dept)ui.deptOpen[g.dataset.dept]=g.open;else if(g.classList.contains('tlinks'))ui.tlOpen=g.open},true);
 function libCount(){const el=document.getElementById('lib-n');if(el){const n=modal.querySelectorAll('[data-lb]:checked').length;el.textContent=n?`محدد ${n}`:'لم تحدد أي قائمة'}}
 let rqT=null;
 document.addEventListener('input',e=>{const t=e.target;if('rq' in t.dataset){clearTimeout(rqT);rqT=setTimeout(()=>{ui.rq=t.value;ui.rpage=0;const pos=t.selectionStart;render();const n=document.getElementById('rq');if(n){n.focus();try{n.setSelectionRange(pos,pos)}catch(_){}}},250);return}if(t.dataset.fld==='note'){const r=curR();if(!r||!canEditRound(r))return;(r.res[t.dataset.it]=r.res[t.dataset.it]||{}).note=t.value;save()}});
 document.addEventListener('change',async e=>{const t=e.target,d=t.dataset;
+if(d.pick){if(t.value&&A[d.pick])A[d.pick]({id:t.value,v:t.value});return}
 if('tall' in d||'tdep' in d){const tp=IX.tpl[ui.tpl];if(!tp)return;const ids=D.depts.filter(x=>x.dir===tp.dir).map(x=>x.id);if('tall' in d)tp.depts=t.checked?null:ids.slice();else{const cur=tp.depts?tp.depts.filter(x=>ids.includes(x)):ids.slice();tp.depts=t.checked?[...new Set([...cur,d.tdep])]:cur.filter(x=>x!==d.tdep)}log(`تعديل أقسام القائمة «${tp.name}»`);save();render();return}if(t.id==='nr-dept'||t.id==='nr-loc'){nrSync(t.id==='nr-dept'?'dept':'loc');return}if('adir' in d){setDir(t.value);ui.rpage=ui.tpage=0;ui.sdept=null;render();return}if('lf' in d){ui.lf[d.lf]=t.value;ui.lfN=200;render();return}
 if(d.sc){const v=t.value;if(d.sc==='dept')ui.sc={dir:ui.sc.dir,dept:v,loc:''};else ui.sc.loc=v;ui.rpage=ui.tpage=0;render();return}
 if('lb' in d){libCount();return}
